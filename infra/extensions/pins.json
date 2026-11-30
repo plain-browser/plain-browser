@@ -1,8 +1,8 @@
 {
   "ublock": {
-    "tag": "1.76.4",
-    "version": "1.76.4",
-    "sha256": "4b1b27ed82e734d508ae6d255933c334f62f256e8a8aece92724b826828e3d5f",
+    "tag": "1.77.4",
+    "version": "1.77.4",
+    "sha256": "fe5c6ed9c6edfaf0dce1cff875b2629f647be40b8ac571c1a5f8fece8d22e5c4",
     "permissions": [
       "<all_urls>",
       "alarms",
@@ -28,9 +28,9 @@
     ]
   },
   "noscript": {
-    "tag": "13.6.38",
-    "version": "13.6.38",
-    "sha256": "016bdade929be19ad6985000b35914b4b978352b562aa493947fa8f826841c98",
+    "tag": "13.6.39",
+    "version": "13.6.39",
+    "sha256": "645beec7f0363cb0a09f905896a60bff94dc71a380f1396ec7cbf8a3c97bf232",
     "permissions": [
       "<all_urls>",
       "content_script:<all_urls>",
@@ -38,6 +38,7 @@
       "debugger",
       "declarativeNetRequest",
       "dns",
+      "optional:privacy",
       "scripting",
       "storage",
       "tabs",
