@@ -5,6 +5,12 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+### Changed
+- CI: `scripts/vendor-adblock-crates.ps1` seeds `Cargo.lock` with the versions from `scripts/adblock-crates.lock`
+  (`check-crates.py --seed-lock`) before `gnrt vendor`, so the build asks for the reviewed crate versions instead of
+  the newest ones on crates.io. A new psl release, which stopped 0.2.4-beta.1, 0.2.5-beta.2 and 0.2.6-beta.1 in
+  `prepare`, no longer stops a build; the tree check after vendoring is unchanged.
+
 ## [0.2.6-beta.2] - 2026-11-24 [Chromium 158.0.8127.88, ungoogled-chromium-windows 158.0.8127.88-1.1]
 
 ### Changed

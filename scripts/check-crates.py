@@ -13,6 +13,11 @@ scripts/adblock-crates.lock.
   - a listed crate that was not added this time: only a note.
 
 usage: check-crates.py --vendor <vendor dir> --before <file: directory names before vendoring> --pins scripts/adblock-crates.lock
+       check-crates.py --seed-lock <chromium_crates_io/Cargo.lock> --pins scripts/adblock-crates.lock
+The second form runs before `gnrt vendor`: it appends a registry entry (name, version, source, no checksum) to Cargo.lock
+for every pinned crate the lock does not already hold at that version, so cargo resolves to the reviewed versions instead
+of the newest ones on crates.io. The check above stays the gate: if a pinned version no longer fits the graph, cargo picks
+another one and the check fails.
 Reviewing the list: scripts/adblock-crates.lock says how (compare each tree with the .crate file of that version on
 crates.io; only the files that our patches add may differ).
 """
@@ -91,12 +96,72 @@ def check(new, pins_text):
     return 0, out
 
 
+REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
+DIR_SUFFIX = re.compile(r"-v[0-9_]+$")
+
+
+def crate_name(directory):
+    """'adblock-v0_13' -> 'adblock', 'psl-types-v2' -> 'psl-types'."""
+    return DIR_SUFFIX.sub("", directory)
+
+
+def lock_packages(lock_text):
+    """{(name, version)} of the [[package]] entries of a Cargo.lock."""
+    out = set()
+    for block in re.split(r"(?m)^\[\[package\]\]\s*$", lock_text)[1:]:
+        name = re.search(r'(?m)^name\s*=\s*"([^"]+)"', block)
+        version = re.search(r'(?m)^version\s*=\s*"([^"]+)"', block)
+        if name and version:
+            out.add((name.group(1), version.group(1)))
+    return out
+
+
+def seed_lock(lock_text, pins_text):
+    """Returns (new lock text, [(name, version) appended]). Keeps the line endings of lock_text."""
+    nl = "\r\n" if "\r\n" in lock_text else "\n"
+    have = lock_packages(lock_text)
+    added_entries, parts = [], []
+    for directory, (version, _) in sorted(parse_pins(pins_text).items()):
+        key = (crate_name(directory), version)
+        if key in have:
+            continue
+        have.add(key)
+        added_entries.append(key)
+        parts.append(nl.join(["[[package]]", f'name = "{key[0]}"', f'version = "{key[1]}"', f'source = "{REGISTRY}"', ""]))
+    if not parts:
+        return lock_text, []
+    text = lock_text
+    if text and not text.endswith(nl):
+        text += nl
+    return text + "".join(nl + part for part in parts), added_entries
+
+
+def main_seed(lock_path, pins_path):
+    lock, pins = Path(lock_path), Path(pins_path)
+    pins_text = pins.read_text(encoding="utf-8") if pins.exists() else ""
+    raw = lock.read_bytes().decode("utf-8")  # bytes, so that CRLF line endings survive
+    text, entries = seed_lock(raw, pins_text)
+    if entries:
+        lock.write_bytes(text.encode("utf-8"))
+    for name, version in entries:
+        print(f"seeded {lock_path}: {name} {version}")
+    print(f"adblock crates: {len(entries)} pinned version(s) seeded into Cargo.lock")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vendor", required=True)
-    ap.add_argument("--before", required=True, help="text file with the directory names of the vendor directory before vendoring")
+    ap.add_argument("--vendor")
+    ap.add_argument("--before", help="text file with the directory names of the vendor directory before vendoring")
+    ap.add_argument("--seed-lock", help="Cargo.lock to seed with the pinned versions (before gnrt vendor)")
     ap.add_argument("--pins", required=True)
     args = ap.parse_args()
+    if args.seed_lock:
+        if args.vendor or args.before:
+            ap.error("--seed-lock does not take --vendor or --before")
+        return main_seed(args.seed_lock, args.pins)
+    if not (args.vendor and args.before):
+        ap.error("--vendor and --before are required (or use --seed-lock)")
     before = set(Path(args.before).read_text(encoding="utf-8").split())
     pins = Path(args.pins)
     code, lines = check(added(Path(args.vendor), before), pins.read_text(encoding="utf-8") if pins.exists() else "")

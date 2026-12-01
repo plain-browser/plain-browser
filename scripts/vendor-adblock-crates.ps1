@@ -4,6 +4,9 @@
    Order matters and each step below fixed a failure seen on Chromium 156.0.8078.47:
    1. .cargo\config.toml must exist (it makes cargo read crates from vendor\).
    2. gnrt vendor, with DEPOT_TOOLS_WIN_TOOLCHAIN=0 and the VS environment.
+      Before it, check-crates.py --seed-lock adds the versions from scripts\adblock-crates.lock to Cargo.lock, so cargo
+      resolves to the reviewed versions rather than the newest ones on crates.io; a new psl release no longer stops the
+      build. Moving a crate to another version is a deliberate edit of its line there (version and tree hash, reviewed).
       It must not be killed mid-run: it removes .cargo\config.toml while it works.
       Crates whose crates.io pin Chromium relaxes only in its vendor\ copy are taken from vendor\ while it resolves
       (Chromium 158: harfrust); config.toml and their Cargo.lock entries are restored afterwards.
@@ -37,6 +40,10 @@ foreach ($d in "seahash-v4","flatbuffers-v25") { $p = "$crates\vendor\$d"; if ((
 $vendorDir = "$crates\vendor"
 $dirsBefore = Join-Path ([IO.Path]::GetTempPath()) "vendor-dirs.before"
 if (Test-Path $vendorDir) { Get-ChildItem $vendorDir -Directory | ForEach-Object { $_.Name } | Set-Content $dirsBefore } else { Set-Content $dirsBefore "" }
+# Ask for the reviewed versions: without an entry in Cargo.lock cargo takes the newest compatible release on crates.io
+# (psl is republished almost daily, and each new one stopped a release in prepare). check-crates.py below stays the gate.
+& $py -I "$PSScriptRoot\check-crates.py" --seed-lock "$crates\Cargo.lock" --pins "$PSScriptRoot\adblock-crates.lock" 2>&1 | ForEach-Object { "$_" }
+if ($LASTEXITCODE) { throw "seeding Cargo.lock with scripts\adblock-crates.lock failed ($LASTEXITCODE)" }
 # gnrt vendor resolves the graph against crates.io first. Chromium relaxes some dependency pins of crates.io manifests
 # with a patch in chromium_crates_io\patches that only its copy in vendor\ carries; against the index the pin conflicts
 # (Chromium 158: harfrust 0.14.0 pins icu_properties =2.2.0, Chromium uses 2.4.0, see
@@ -70,8 +77,8 @@ try {
 }
 if ($vendorrc) { throw "gnrt vendor failed ($vendorrc)" }
 
-# The crates added now come from crates.io at whatever version gnrt picked today: what is on disk must be the reviewed
-# trees (scripts\adblock-crates.lock).
+# The crates added now come from crates.io at the seeded versions, or at whatever cargo picked when a pinned version no
+# longer fits the graph: what is on disk must be the reviewed trees (scripts\adblock-crates.lock).
 & $py -I "$PSScriptRoot\check-crates.py" --vendor $vendorDir --before $dirsBefore --pins "$PSScriptRoot\adblock-crates.lock" 2>&1 | ForEach-Object { "$_" }
 if ($LASTEXITCODE) { throw "the vendored adblock crates do not match scripts\adblock-crates.lock (see above)" }
 Remove-Item $dirsBefore -Force -ErrorAction SilentlyContinue

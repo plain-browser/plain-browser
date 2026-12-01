@@ -100,5 +100,54 @@ class CheckCrates(unittest.TestCase):
             cc.parse_pins("seahash-v4 4.1.0 nothex\n")
 
 
+H = "a" * 64
+LOCK = 'version = 4\n\n[[package]]\nname = "serde"\nversion = "1.0.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n'
+
+
+class SeedLock(unittest.TestCase):
+    def test_crate_name_drops_the_directory_suffix(self):
+        self.assertEqual(cc.crate_name("adblock-v0_13"), "adblock")
+        self.assertEqual(cc.crate_name("psl-types-v2"), "psl-types")
+        self.assertEqual(cc.crate_name("thiserror-impl-v1"), "thiserror-impl")
+
+    def test_missing_entries_are_appended(self):
+        text, added = cc.seed_lock(LOCK, f"# c\npsl-v2 2.1.250 {H}\nurl-v2 2.5.8 {H}\n")
+        self.assertEqual(added, [("psl", "2.1.250"), ("url", "2.5.8")])
+        self.assertTrue(text.startswith(LOCK))
+        self.assertIn('\n\n[[package]]\nname = "psl"\nversion = "2.1.250"\n'
+                      'source = "registry+https://github.com/rust-lang/crates.io-index"\n', text)
+        self.assertEqual(cc.lock_packages(text), {("serde", "1.0.1"), ("psl", "2.1.250"), ("url", "2.5.8")})
+
+    def test_present_entry_is_not_duplicated(self):
+        text, added = cc.seed_lock(LOCK, f"serde-v1 1.0.1 {H}\n")
+        self.assertEqual((text, added), (LOCK, []))
+
+    def test_same_name_other_version_is_added(self):
+        text, added = cc.seed_lock(LOCK, f"serde-v1 1.0.2 {H}\n")
+        self.assertEqual(added, [("serde", "1.0.2")])
+        self.assertEqual(text.count('name = "serde"'), 2)
+
+    def test_empty_pins_leave_the_lock_unchanged(self):
+        self.assertEqual(cc.seed_lock(LOCK, ""), (LOCK, []))
+        self.assertEqual(cc.seed_lock(LOCK, "# only comments\n"), (LOCK, []))
+
+    def test_crlf_is_kept(self):
+        crlf = LOCK.replace("\n", "\r\n")
+        text, _ = cc.seed_lock(crlf, f"psl-v2 2.1.250 {H}\n")
+        self.assertNotIn("\n", text.replace("\r\n", ""))
+
+    def test_main_seed_writes_the_file_and_handles_a_missing_pins_file(self):
+        with tempfile.TemporaryDirectory() as t:
+            lock = Path(t) / "Cargo.lock"
+            lock.write_bytes(LOCK.encode())
+            cc.main_seed(lock, Path(t) / "missing.lock")
+            self.assertEqual(lock.read_bytes(), LOCK.encode())
+            pins = Path(t) / "pins"
+            pins.write_text(f"psl-v2 2.1.250 {H}\n")
+            cc.main_seed(lock, pins)
+            cc.main_seed(lock, pins)  # a second run adds nothing
+            self.assertEqual(lock.read_text().count('name = "psl"'), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

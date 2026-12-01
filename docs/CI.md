@@ -88,18 +88,23 @@ v7.1.0, `upload-artifact` v7.0.2, `download-artifact` v8.0.2); Dependabot (`.git
 The release is created with the preinstalled `gh` CLI and `GITHUB_TOKEN`, not a third-party action.
 
 ### Rust crates of the ad blocker
-`gnrt vendor` downloads the crates the tree lacks (about 18, `adblock-v0_13`, `seahash-v4`, ...) from crates.io at the
-versions it picks on the day, straight into `third_party/rust/chromium_crates_io/vendor`; it leaves no checksums in
-`Cargo.lock`. `scripts/check-crates.py` runs right after it and compares every directory that vendoring added with
+`gnrt vendor` downloads the crates the tree lacks (about 18, `adblock-v0_13`, `seahash-v4`, ...) from crates.io straight
+into `third_party/rust/chromium_crates_io/vendor`; it leaves no checksums in `Cargo.lock`. Left alone, cargo would take
+the newest compatible release of each crate on the day of the build, and psl is republished almost daily, so every new
+psl stopped a release in `prepare`. Before `gnrt vendor`, `check-crates.py --seed-lock` therefore adds a registry entry
+(name, version, source) for every crate of `scripts/adblock-crates.lock` that `Cargo.lock` does not already hold at that
+version, and cargo resolves to the reviewed versions. A new psl release no longer stops a build; moving a crate to
+another version is a deliberate edit of its line in the list (new version and tree hash, reviewed as below).
+`scripts/check-crates.py` runs after vendoring and compares every directory that vendoring added with
 `scripts/adblock-crates.lock`: the crate version and a SHA-256 over the whole tree (path and hash of every file). A crate
 that is not listed, or whose version or tree differs, stops `prepare`. Chromium's own crates are not in the list (they come
-with the tree of the pinned tag). A new Chromium tag that makes gnrt pick another version of a dependency fails the build
-with the new lines, so a human reads the changed crate before it is compiled into the browser (the failure becomes an
-issue like any source problem). To update the list, copy the lines from the failed (or, when the list is empty, the
-warning) output of the `prepare` log and review them first: download the `.crate` of each version from
-`https://static.crates.io/crates/<name>/<name>-<version>.crate` and compare it with the vendored tree; only the files our
-patches add (`LICENSE` for `seahash` and `flatbuffers`) may differ. The list is part of the `tree-0` cache key. Unit tests:
-`scripts/check-crates_test.py` (`patches-check.yml`).
+with the tree of the pinned tag). A new Chromium tag whose graph no longer fits a pinned version makes cargo pick another
+one, which fails the build with the new lines, so a human reads the changed crate before it is compiled into the
+browser (the failure becomes an issue like any source problem). To update the list, copy the lines from the failed (or,
+when the list is empty, the warning) output of the `prepare` log and review them first: download the `.crate` of each
+version from `https://static.crates.io/crates/<name>/<name>-<version>.crate` and compare it with the vendored tree; only
+the files our patches add (`LICENSE` for `seahash` and `flatbuffers`) may differ. The list is part of the
+`tree-0` cache key. Unit tests: `scripts/check-crates_test.py` (`patches-check.yml`).
 The adblock version is set in three places: `patches/30-adblock/0000-crate-config.patch` (what the browser is built
 with), `src/plainbrowser/adblock/rs/Cargo.toml` (Linux `cargo test`, About page) and `scripts/adblock-crates.lock`;
 `scripts/sync-version.py --check` fails when the first two differ.

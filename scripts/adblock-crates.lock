@@ -2,6 +2,9 @@
 #   <directory in third_party/rust/chromium_crates_io/vendor> <crate version> <SHA-256 over the tree>
 # The tree hash covers the path and SHA-256 of every file (scripts/check-crates.py). A crate that is not here, or whose
 # version or tree differs, stops the build.
+# vendor-adblock-crates.ps1 seeds Cargo.lock with these versions before gnrt vendor (check-crates.py --seed-lock), so the
+# build asks for exactly them and a new psl release no longer stops it. Moving a crate to another version is a deliberate
+# edit of its line: new version and tree hash, reviewed as follows.
 # Review before adding a line: download https://static.crates.io/crates/<name>/<name>-<version>.crate, unpack it and compare
 # it with the vendored directory; only the files our patches add (LICENSE of seahash and flatbuffers) may differ.
 #
@@ -10,8 +13,8 @@
 # seahash and flatbuffers, the LICENSE file that our patch adds.
 # psl-v2 moved to 2.1.247 on 2026-11-19 (psl is not pinned by adblock: gnrt takes the newest 2.x, and the crate is republished
 # whenever the public suffix list changes): compared with 2.1.246, only data/rules.txt, src/list.rs (generated from it) and the
-# version in Cargo.toml/Cargo.lock differ, there is no build.rs. A new psl release will stop the build the same way until the
-# line is updated here.
+# version in Cargo.toml/Cargo.lock differ, there is no build.rs. A new psl release stopped the build the same way until the
+# line was updated here (until the seeding above, 2026-12-01).
 # psl-v2 moved to 2.1.248 on 2026-11-20 (build of v0.2.5-beta.2, run 44737335669): the tree that run reported is byte for byte
 # psl-2.1.248.crate from static.crates.io plus .cargo-checksum.json; compared with 2.1.247, again only data/rules.txt,
 # src/list.rs (generated lookup functions), the version in Cargo.toml/Cargo.lock and .cargo_vcs_info.json differ, no build.rs.
