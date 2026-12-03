@@ -1,10 +1,10 @@
 # Pinned upstreams. Update together; verify tags exist before bumping.
 [upstream]
-ungoogled_chromium_windows = "158.0.8127.88-1.1"   # Chromium 158.0.8127.88; checked 2026-11-24
+ungoogled_chromium_windows = "158.0.8127.107-1.1"   # Chromium 158.0.8127.107; checked 2026-12-03
 # The commit that tag pointed at when it was pinned: prepare-tree.ps1 refuses a tag that has moved since.
 # Re-pinned 2026-11-21: upstream moved the tag from cde653e to 76a692e ("Fix windows-fix-command-ids.patch (#668)").
-ungoogled_chromium_windows_commit = "6661c751b20f9f8a75732e2818a430d6e7a30286"
+ungoogled_chromium_windows_commit = "1beacf7de96951ea34d370a499b95a21ac31292e"
 [product]
 product_name = "Plain Browser"
 identifier = "plainbrowser"   # GN //plainbrowser, C++ namespace, mojom module, crate names
-version = "0.2.6-beta.2"
+version = "0.2.7-beta.1"

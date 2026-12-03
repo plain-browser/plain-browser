@@ -5,6 +5,13 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.7-beta.1] - 2026-12-03 [Chromium 158.0.8127.107, ungoogled-chromium-windows 158.0.8127.107-1.1]
+
+### Changed
+- Chromium base updated from 158.0.8127.88 to 158.0.8127.107 (upstream update, built and submitted to the
+  Microsoft Store by the automated release pipeline).
+- Package version 0.2.7.0.
+
 ### Changed
 - CI: `scripts/vendor-adblock-crates.ps1` seeds `Cargo.lock` with the versions from `scripts/adblock-crates.lock`
   (`check-crates.py --seed-lock`) before `gnrt vendor`, so the build asks for the reviewed crate versions instead of
