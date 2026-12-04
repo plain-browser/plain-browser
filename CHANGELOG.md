@@ -13,6 +13,12 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 - Package version 0.2.7.0.
 
 ### Changed
+- CI: the weekly `extensions` run publishes extension updates itself. A newer upstream version whose permissions only
+  grew by optional ones is committed to main and built, signed and uploaded without a pull request; a new
+  non-optional permission, the same version with another file or an older version is still held for a person (pull
+  request, or an issue while Actions may not open pull requests), and that pull request or issue is closed once nothing
+  is held. AdGuard updates work again: v5.6 renamed its MV2 asset `chrome.zip` to `chrome-mv2.zip`, so the weekly run
+  had kept 5.5.4.55 pinned.
 - CI: `scripts/vendor-adblock-crates.ps1` seeds `Cargo.lock` with the versions from `scripts/adblock-crates.lock`
   (`check-crates.py --seed-lock`) before `gnrt vendor`, so the build asks for the reviewed crate versions instead of
   the newest ones on crates.io. A new psl release, which stopped 0.2.4-beta.1, 0.2.5-beta.2 and 0.2.6-beta.1 in

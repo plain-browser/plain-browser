@@ -5,6 +5,7 @@ import { createHash, createPublicKey, generateKeyPairSync } from "node:crypto";
 import { extensionId, packCrx3, verifyCrx3 } from "../scripts/crx3.mjs";
 import { readZip, unsafeName, writeZip } from "../scripts/zip.mjs";
 import {
+  classifyChange,
   compareVersions,
   injectUpdateUrl,
   permissionsOf,
@@ -211,4 +212,24 @@ test("pins.json pins every extension the build makes: tag, version, sha256 of th
     assert.match(pin.sha256, /^[0-9a-f]{64}$/, slug);
     assert.deepEqual(pin.permissions, [...new Set(pin.permissions as string[])].sort(), slug);
   }
+});
+
+test("classifyChange: only a newer version without new non-optional permissions goes out unreviewed", () => {
+  const old = { tag: "1.0.0", version: "1.0.0", sha256: "a", permissions: ["tabs", "optional:privacy"] };
+  const next = (over: object) => ({ ...old, tag: "1.0.1", version: "1.0.1", sha256: "b", ...over });
+  assert.deepEqual(classifyChange(old, next({})), { auto: true, reason: "" });
+  assert.equal(classifyChange(old, next({ permissions: ["tabs", "optional:privacy", "optional:history"] })).auto, true);
+  assert.equal(classifyChange(old, next({ permissions: ["tabs"] })).auto, true, "dropping a permission is fine");
+  const added = classifyChange(old, next({ permissions: ["tabs", "debugger", "optional:privacy"] }));
+  assert.equal(added.auto, false);
+  assert.match(added.reason, /new permissions: debugger/);
+  assert.equal(classifyChange(old, next({ version: "1.0.0" })).auto, false, "same version, other file");
+  assert.equal(classifyChange(old, next({ version: "0.9.9" })).auto, false, "older version");
+  assert.equal(classifyChange(undefined, next({})).auto, false, "new extension");
+});
+
+test("SOURCES: adguard matches the old and the new name of its MV2 asset, not the MV3 one", () => {
+  const re = SOURCES.adguard.asset;
+  assert.ok(re.test("chrome.zip") && re.test("chrome-mv2.zip"));
+  assert.ok(!re.test("chrome-mv3.zip") && !re.test("edge-mv2.zip"));
 });

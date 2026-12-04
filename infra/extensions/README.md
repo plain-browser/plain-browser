@@ -11,10 +11,14 @@ How it works:
   `content_script:` match patterns).
 - A weekly GitHub Actions run (`.github/workflows/extensions.yml`, job `propose`) runs `scripts/propose.mjs`: for each
   extension in `SOURCES` (`scripts/extensions.mjs`) it takes the latest non-pre-release GitHub release, checks the
-  zip as the build would, and moves the pin. If anything changed it puts the new `pins.json` on the branch
-  `extensions/update` and opens a pull request that links each release and source diff and calls out new
-  permissions (and an asset that changed under the same tag). That job has neither the signing keys nor the
-  Cloudflare token. **Nothing reaches users until someone merges the pull request.**
+  zip as the build would, and moves the pin. A move to a strictly newer version whose permissions only grew by
+  `optional:` ones (the browser asks the user before granting those) is committed to `main` by that job, which then
+  starts `build` itself: **no person is involved**. Anything else is held: a new extension, the same version with
+  another file, an older version, or a new permission that is not optional. Held moves go on the branch
+  `extensions/update` with a pull request that links each release and source diff and calls out the reason
+  (`classifyChange()` in `scripts/extensions.mjs`). That job has neither the signing keys nor the Cloudflare token;
+  the keys stay with `build`. **A held move reaches users only after someone merges the pull request.** A pull request
+  or issue from an earlier run is closed once nothing is held any more.
 - A push to `main` that changes `pins.json` (or a manual run) starts the job `build`: `scripts/build.mjs` downloads
   the pinned release, refuses a zip whose sha256, manifest version or permissions differ from the pin, checks the
   manifest (name, version in Chromium's format, `manifest_version` 2 or 3, not older than the published version),
@@ -81,9 +85,9 @@ secrets and `CLOUDFLARE_API_TOKEN` (R2 write; set the variable `CLOUDFLARE_ACCOU
 than one account). Without the token it builds and does not publish. Run it by hand from the Actions tab; tick
 "first build" while nothing is published yet, or "propose" to look for new upstream releases now.
 
-For the weekly run to open its pull request, turn on Settings → Actions → General → "Allow GitHub Actions to create
+For the weekly run to open the pull request for a held move, turn on Settings → Actions → General → "Allow GitHub Actions to create
 and approve pull requests". With it off the run still pushes `extensions/update` and opens an issue with the link
-that opens the pull request. To move a pin by hand: `node scripts/propose.mjs [--only ublock]`, look at the diff of
+that opens the pull request. Moves that need no review do not depend on this setting. To move a pin by hand: `node scripts/propose.mjs [--only ublock]`, look at the diff of
 `pins.json`, commit.
 
 Check:

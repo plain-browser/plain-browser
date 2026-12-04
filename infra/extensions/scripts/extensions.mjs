@@ -12,7 +12,7 @@ export const UPDATE_URL = `${BASE_URL}updates.xml`;
 export const SOURCES = {
   ublock: { repo: "gorhill/uBlock", asset: /^uBlock0_[\w.]+\.chromium\.zip$/, license: "GPL-3.0" },
   noscript: { repo: "hackademix/noscript", asset: /^noscript-[\w.]+-chrome\.zip$/, license: "GPL-3.0" },
-  adguard: { repo: "AdguardTeam/AdguardBrowserExtension", asset: /^chrome\.zip$/, license: "GPL-3.0" },
+  adguard: { repo: "AdguardTeam/AdguardBrowserExtension", asset: /^chrome(-mv2)?\.zip$/, license: "GPL-3.0" },
 };
 
 // Chromium's version format: 1 to 4 dot-separated integers, each 0-65535, no leading zeros.
@@ -29,6 +29,22 @@ export function compareVersions(a, b) {
     if (d) return Math.sign(d);
   }
   return 0;
+}
+
+// Whether the weekly run may publish a move of a pin without a person reading it first. `old` and `pin` are pins.json
+// entries ({tag, version, sha256, permissions}). Returns {auto, reason}: reason says why a change is held.
+// Automatic: a strictly newer version whose permissions only grew by optional ones (the browser asks the user before it
+// grants an `optional:` permission). Held: a new extension, the same version with another file, an older version, or
+// any new permission that is not optional.
+export function classifyChange(old, pin) {
+  if (!old) return { auto: false, reason: "new extension" };
+  const cmp = compareVersions(pin.version, old.version);
+  if (cmp < 0) return { auto: false, reason: `version ${pin.version} is older than the pinned ${old.version}` };
+  if (cmp === 0) return { auto: false, reason: `same version ${pin.version}, but the file or its permissions changed` };
+  const before = new Set(old.permissions ?? []);
+  const added = (pin.permissions ?? []).filter((p) => !before.has(p) && !p.startsWith("optional:"));
+  if (added.length) return { auto: false, reason: `new permissions: ${added.join(", ")}` };
+  return { auto: true, reason: "" };
 }
 
 export function parseManifest(data) {
