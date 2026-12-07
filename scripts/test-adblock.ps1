@@ -14,6 +14,12 @@
    redirects (scripts\test-http-ws-server.py /redirect?to=) to a blocked host (rd_adnxs: /pb-redirect-target.js).
    Expected ON: rd_adnxs=error and neither path in the server log. Expected OFF_killswitch: rd_adnxs allowed and both
    paths in the log.
+   Main-frame navigations (adblock/browser/subframe_navigation_throttle, document_block): after the result, three more
+   tabs are opened over the debugging port, each on a page that sets its own title. doc_document is a host EasyList
+   blocks with `||0i0i0i0.com^$document`, doc_plain one with a plain hostname rule (`||0019x.com^`), doc_control an
+   allowed host. A blocked navigation shows our block page (title "Plain Browser"), a loaded one the page's own title.
+   Expected ON: doc_document=blocked, doc_plain=blocked, doc_control=loaded and neither blocked page in the server log.
+   OFF_killswitch and OFF_documentblock (feature PlainBrowserDocumentBlock disabled; ad_* are still blocked there): all loaded.
    Workers (fingerprint protection): the page is served over http (file:// pages are never protected) and also
    starts a blob: Worker; pg_* and wk_* are hardwareConcurrency and the pixel sum of an OffscreenCanvas/canvas fill.
    Expected ON: wk_hwc = pg_hwc in {2,4,8}, wk_cv = pg_cv (both noised, not 218880). OFF_fingerprint (feature
@@ -35,6 +41,7 @@ $exeDir = (Split-Path $exe.FullName) + "\*"
 $py = (Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe" | Select-Object -First 1).FullName
 if (-not $py) { $py = (Get-Command python -ErrorAction SilentlyContinue).Source }   # a CI runner has no per-user Python
 Set-Content C:\dw-test3\srv\index.html "ok"
+foreach ($d in "document","plain","control") { Set-Content "C:\dw-test3\srv\pb-doc-$d.html" "<html><head><title>PB-DOC-LOADED-$d</title></head><body>$d</body></html>" }
 @'
 <html><head><title>pending</title></head><body><script>
 async function t(u){ const c = new AbortController(); const id = setTimeout(() => c.abort(), 6000); const t0 = performance.now();
@@ -71,7 +78,14 @@ function w(u){ return new Promise(res => { let done = false; const fin = v => { 
 })();
 </script></body></html>
 '@ | Set-Content C:\dw-test3\srv\t.html -Encoding utf8
-$rules = "MAP ib.adnxs.com 127.0.0.1, MAP static.criteo.net 127.0.0.1, MAP sb.scorecardresearch.com 127.0.0.1, MAP ads.pubmatic.com 127.0.0.1, MAP example.com 127.0.0.1, MAP example.org 127.0.0.1, MAP pb-test.duckdns.org 127.0.0.1"
+$rules = "MAP 0i0i0i0.com 127.0.0.1, MAP 0019x.com 127.0.0.1, MAP ib.adnxs.com 127.0.0.1, MAP static.criteo.net 127.0.0.1, MAP sb.scorecardresearch.com 127.0.0.1, MAP ads.pubmatic.com 127.0.0.1, MAP example.com 127.0.0.1, MAP example.org 127.0.0.1, MAP pb-test.duckdns.org 127.0.0.1"
+# Opens a new tab on $url over the debugging port and says whether the page loaded or our block page took its place.
+function DocTab($port, $url) {
+  try { $t = Invoke-RestMethod -Method Put "http://127.0.0.1:$port/json/new?$url" -TimeoutSec 5 } catch { return "(no tab)" }
+  Start-Sleep 4
+  try { $x = (Invoke-RestMethod "http://127.0.0.1:$port/json/list" -TimeoutSec 3) | Where-Object { $_.id -eq $t.id } | Select-Object -First 1 } catch { return "(no answer)" }
+  if ($x.title -like "PB-DOC-LOADED*") { "loaded" } elseif ($x.title -eq "Plain Browser") { "blocked" } else { "other(" + $x.title + ")" }
+}
 function Run($extra, $tag, $port) {
   $log = "C:\dw-test3\srv_$tag.log"
   $srv = Start-Process -FilePath $py -ArgumentList @((Join-Path $PSScriptRoot "test-http-ws-server.py"),"8000","C:\dw-test3\srv") -PassThru -WindowStyle Hidden -RedirectStandardError $log
@@ -84,15 +98,18 @@ function Run($extra, $tag, $port) {
     Start-Sleep -Seconds 2
     try { $j = Invoke-RestMethod "http://127.0.0.1:$port/json/list" -TimeoutSec 3; $t = ($j | Where-Object { $_.type -eq "page" } | Select-Object -First 1).title; $title = $t; if ($t -like "RESULT*") { break } } catch { }
   }
+  $docs = "doc_document=" + (DocTab $port "http://0i0i0i0.com:8000/pb-doc-document.html") + " doc_plain=" + (DocTab $port "http://0019x.com:8000/pb-doc-plain.html") + " doc_control=" + (DocTab $port "http://example.com:8000/pb-doc-control.html")
   Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.Path -like $exeDir } | Stop-Process -Force -ErrorAction SilentlyContinue
   Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue
   Start-Sleep 1
   $seen = (Get-Content $log -ErrorAction SilentlyContinue | Out-String)
   "[$tag] frame document requested: " + ($seen -match "GET /pb-iframe-ad.html") + ", redirect target requested: " + ($seen -match "GET /pb-redirect-target.js")
   "[$tag] $title"
+  "[$tag] $docs, blocked pages requested: " + ($seen -match "GET /pb-doc-document.html" -or $seen -match "GET /pb-doc-plain.html")
   "   server received: " + ((Get-Content $log -ErrorAction SilentlyContinue | Select-String "GET" | ForEach-Object { ($_.Line -split '"')[1] }) -join " | ")
 }
 Run @() "ON" 9351
 Run @("--disable-features=PlainBrowserAdblock") "OFF_killswitch" 9352
 Run @("--disable-features=PlainBrowserFingerprintProtection") "OFF_fingerprint" 9353
+Run @("--disable-features=PlainBrowserDocumentBlock") "OFF_documentblock" 9354
 "DONE"

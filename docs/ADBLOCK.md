@@ -29,7 +29,8 @@ disconnected filters and fails open after 3 s.
   `hooks::AddNavigationThrottles`, no new patch; kill switch `--disable-features=PlainBrowserAdblock`) defers each
   subframe navigation and each redirect on its way, asks the engine through `DecideRequest` as a `sub_frame` request
   (per-site exceptions, counters and request log as for subresources) and cancels a blocked one with
-  `ERR_BLOCKED_BY_CLIENT`, which makes the renderer collapse the frame. Main-frame navigations are not filtered.
+  `ERR_BLOCKED_BY_CLIENT`, which makes the renderer collapse the frame. The same throttle also decides main-frame
+  navigations, see "Blocking documents" below.
 - `renderer/` – `AdblockURLLoaderThrottle` (defers each http(s) subresource and asks the
   browser again for every redirect target, cancels with `ERR_BLOCKED_BY_CLIENT`), `AdblockThrottleFactory` (owned by
   `AdblockThrottleProvider`, which wraps chrome's `URLLoaderThrottleProviderImpl` and puts the throttle first;
@@ -318,10 +319,35 @@ Tests: `AdBlockEngineTest.WebSocketUrlsAreCheckedAgainstWebSocketRules` (no port
 `||neowin.net/ws/` does not match `neowin.net:8000/ws/`), and `scripts/test-adblock.ps1` (with
 `scripts/test-http-ws-server.py`, which accepts a handshake) opens a blocked and a control WebSocket.
 
+## Blocking documents (main-frame navigations)
+Written 2026-12-07, **not compiled or run yet**: the first build with it is the first test (unit tests in
+`browser/document_block_unittest.cc`, the engine's side in `rs/src/lib.rs`, the headless cases in `scripts/test-adblock.ps1`).
+`SubframeNavigationThrottle` also handles main-frame navigations (typed, a link, a popup, a restored session) and each
+redirect on their way. It defers them and asks the engine through `DecideRequest` for a `main_frame` request (adblock-rust's
+`Document`). The source is the URL itself, so `$third-party` rules do not apply to a page the user opens directly. What blocks
+a document, checked against adblock 0.13.3 (`main_frame_is_blocked_only_by_document_all_and_plain_hostname_rules`):
+- `$document` and `$all` rules (EasyList has about 560 hostname rules of this kind),
+- a plain hostname rule `||host^` without options, which is how uBlock Origin and Brave read it as well (EasyList has more
+  than 51,000, mostly spam and malware domains),
+- not a rule with a path and no document option, not `$third-party`, `$subdocument` or another type.
+`@@...$document` is an exception, also for a `$all` rule; so is the per-site exception of the destination's site.
+A blocked document is replaced by a block page (`document_block::BlockPageHtml`, English and Polish, the URL is
+HTML-escaped) returned as `BLOCK_REQUEST` with `ERR_BLOCKED_BY_CLIENT`; the page is Chromium's error document and the
+tab keeps the blocked URL. Two ways out: the link "Proceed anyway" lets that navigation through once (a renderer-initiated
+navigation with a user gesture to the URL of the current error document, `IsProceedFromBlockPage`; its redirects are not
+checked either), or the shield button in the toolbar turns the protections off for the site. The block shows in the request
+log with the type `main_frame`; it is not counted in the tab's counter (the tab still shows the page it left).
+Fails open like the other throttles (no answer from the engine in 3 s: the page loads). Kill switch:
+`--disable-features=PlainBrowserDocumentBlock` (the subframe checks stay under `PlainBrowserAdblock`).
+Not covered: a blocked page cannot be proceeded to when its address has tracking parameters, because the cleaned
+re-issued navigation is checked again (click "Proceed anyway" a second time); `$popup` is not read.
+Unverified until the first build: that the shield button works on the error page, that the proceed link is seen as
+described, and the extra latency of one engine round trip per navigation (the fail-open timer bounds it).
+
 ## Not done yet (alpha scope)
 - Scriptlets beyond our set (uBO's resources are GPLv3; we write our own), `$redirect` for request types the
   file extension does not reveal, procedural operators `:others()`, `:watch-attr()`, `:matches-prop()`.
-- Navigation (`$document`) blocking of main-frame navigations; requests started from the browser process.
+- Requests started from the browser process. Main-frame (`$document`) blocking is written, see "Blocking documents".
 - The subframe and redirect checks (2026-11-11) shipped in 0.2.2-beta.2. `scripts/test-adblock.ps1` has the cases
   (`fr_adnxs` frame document, `rd_adnxs` redirect to a blocked host); `e2e-windows.yml` runs it against a release.
   No record of a passing run is kept in the repository.

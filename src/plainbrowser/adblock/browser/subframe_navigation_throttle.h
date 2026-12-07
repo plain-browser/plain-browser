@@ -6,6 +6,7 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "content/public/browser/navigation_throttle.h"
+#include "url/gurl.h"
 
 namespace content {
 class NavigationThrottleRegistry;
@@ -13,7 +14,10 @@ class NavigationThrottleRegistry;
 
 namespace plainbrowser::adblock {
 
-// Applies the network rules to the documents of frames (<iframe>, <frame>).
+class AdBlockService;
+
+// Applies the network rules to the documents of frames (<iframe>, <frame>) and
+// of tabs (main-frame navigations, see below).
 // A frame's document is a navigation, loaded by the browser process, so the
 // renderer-side AdblockURLLoaderThrottle never sees it: without this an ad
 // served as an iframe document (`||ads.example^$subdocument`, or any rule
@@ -45,12 +49,16 @@ class SubframeNavigationThrottle : public content::NavigationThrottle {
 
  private:
   ThrottleCheckResult Check();
+  ThrottleCheckResult CheckMainFrame(const GURL& url, AdBlockService* service);
   void OnDecision(bool block);
 
   // Fail open, like the renderer throttle: if the engine never answers, the
   // frame loads after this long.
   static constexpr base::TimeDelta kDecisionTimeout = base::Seconds(3);
   bool decided_ = false;
+  // The user chose "proceed" on the block page for this navigation: its
+  // redirects are not checked either.
+  bool proceeded_ = false;
   base::OneShotTimer failsafe_timer_;
 
   base::WeakPtrFactory<SubframeNavigationThrottle> weak_factory_{this};

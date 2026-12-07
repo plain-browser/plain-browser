@@ -5,6 +5,12 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+### Added
+- Ad blocker: main-frame navigations are checked against the lists (`$document`, `$all` and plain `||host^` rules, as
+  in uBlock Origin). A blocked page is replaced by a block page with a "Proceed anyway" link; the shield button turns
+  the protections off for the site. Kill switch `--disable-features=PlainBrowserDocumentBlock`. Not yet built or run:
+  the first build is its first test (`scripts/test-adblock.ps1` has the cases and `e2e-windows.yml` checks them).
+
 ## [0.2.7-beta.1] - 2026-12-03 [Chromium 158.0.8127.107, ungoogled-chromium-windows 158.0.8127.107-1.1]
 
 ### Changed

@@ -1,7 +1,7 @@
 name: e2e-windows
 run-name: e2e-windows ${{ inputs.tag }}
 # End-to-end tests of a released package in headless Chrome on a Windows runner (docs/TESTING.md, "headless"):
-# scripts/test-adblock.ps1 (ad and tracker hosts, WebSockets, frame documents, redirects, workers) and
+# scripts/test-adblock.ps1 (ad and tracker hosts, WebSockets, frame documents, main-frame navigations, redirects, workers) and
 # scripts/test-cosmetic-lists.ps1 (cosmetic filtering, scriptlets, signed filter list updates, replay and expiry).
 # Downloads the .zip of the release, requires its build provenance (build-windows.yml on that tag), runs the tests against
 # the browser inside it and fails on a wrong result. Nothing is published and there are no secrets.
@@ -69,6 +69,10 @@ jobs:
           if ($on -notmatch "ws_control=open") { $problems += "ON: ws_control should open" }
           if ($t -notmatch "\[ON\] frame document requested: False, redirect target requested: False") { $problems += "ON: the frame document or the redirect target reached the server" }
           if ($t -notmatch "\[OFF_killswitch\] frame document requested: True, redirect target requested: True") { $problems += "OFF_killswitch: the frame document and the redirect target should reach the server" }
+          if ($t -notmatch "\[ON\] doc_document=blocked doc_plain=blocked doc_control=loaded, blocked pages requested: False") { $problems += "ON: main-frame navigations: doc_document and doc_plain should be blocked, doc_control loaded, and neither blocked page may reach the server" }
+          foreach ($tag in "OFF_killswitch", "OFF_documentblock") {
+            if ($t -notmatch "\[$tag\] doc_document=loaded doc_plain=loaded doc_control=loaded") { $problems += "${tag}: main-frame navigations should all load" }
+          }
           if ($problems.Count) { $problems | ForEach-Object { Write-Host "::error::$_" }; throw "$($problems.Count) check(s) failed" }
           Write-Host "test-adblock: all checks passed"
       - name: Cosmetic filtering and list updates (test-cosmetic-lists.ps1)

@@ -66,8 +66,9 @@ Checked against Chromium 157.0.8103.38:
   on subresources. It replaces the renderer throttle and `WillSendRequest` redirect, so it is a rewrite of
   `adblock/renderer` and of 30-adblock/0003 behaviour, with the extensions' webRequest ordering to re-verify
   (uBO as MV2 extension must still see the requests it expects).
-Status: WebSockets are done (see above). `$document` and the factory proxy are not started. Order next: `$document`, then the
-factory proxy.
+Status: WebSockets are done (see above). `$document` is written 2026-12-07 (main-frame navigations in
+`SubframeNavigationThrottle`, block page with a proceed link, see [ADBLOCK.md](ADBLOCK.md), "Blocking documents"), not compiled
+or run yet. The factory proxy is not started.
 
 ### Fingerprint protection: workers and Blink (written 2026-11-10, not implemented)
 The page-world script (`fingerprint_script.js`) is injected from `DidCreateScriptContext`, which workers never get:

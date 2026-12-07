@@ -83,7 +83,8 @@ all of `content/browser` and Blink into a second chrome-sized executable.
   untouched (returns false, writes nothing).
 
 Not unit-tested, covered by the headless scripts instead: everything that needs `//content` or Blink, namely
-`TrackingParamsNavigationThrottle` (`content::NavigationHandle`), `AdblockFilterImpl` and
+`TrackingParamsNavigationThrottle` and `SubframeNavigationThrottle` (`content::NavigationHandle`; the decisions of the
+latter's main-frame part are in `document_block.*` and are unit-tested), `AdblockFilterImpl` and
 `ExposeInterfacesToRenderer` (they resolve `RenderProcessHost` ids and consult the shields exception list),
 `AdblockThrottleFactory`, `CosmeticFilterAgent`, `FingerprintAgent`, `AppendRendererCommandLineSwitches` (reads
 profile prefs through `RenderProcessHost::FromID`) and the shields UI (button, badge, bubble, settings section:

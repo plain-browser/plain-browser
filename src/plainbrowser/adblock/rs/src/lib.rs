@@ -397,6 +397,36 @@ mod tests {
         new_engine_with_config(&config(lists.clone(), &[], ""))
     }
 
+    // Main-frame navigations (request type "main_frame", adblock-rust's Document), which the browser asks about in
+    // SubframeNavigationThrottle: what blocks a document, and what does not. Checked against adblock 0.13.3.
+    #[test]
+    fn main_frame_is_blocked_only_by_document_all_and_plain_hostname_rules() {
+        let e = new_engine(
+            "||evil.example^$document\n||scam.example^$all\n||ads.example^\n||pop.example/smartpop/$document\n\
+             ||both.example^$all\n@@||both.example^$document\n||third.example^$third-party\n||sub.example^$subdocument\n\
+             ||imgonly.example^$image\n/banner/ads.js\n||path.example/ads/\n",
+        );
+        let nav = |url: &str| e.check_network_request(url, url, "main_frame");
+        assert!(nav("https://evil.example/").matched, "$document");
+        assert!(nav("https://scam.example/").matched, "$all");
+        assert!(nav("https://pop.example/smartpop/a").matched, "$document on a path");
+        // uBlock Origin's and Brave's reading: a hostname-only rule `||host^` also stops a visit to that host.
+        assert!(nav("https://ads.example/").matched, "plain hostname rule");
+        // A rule with a path and no document option does not.
+        assert!(!nav("https://path.example/ads/x").matched);
+        assert!(!nav("https://site.example/banner/ads.js").matched);
+        // Other types, `$third-party` (the source is the page itself) and `$subdocument` do not apply to a document.
+        assert!(!nav("https://third.example/").matched);
+        assert!(!nav("https://sub.example/").matched);
+        assert!(!nav("https://imgonly.example/").matched);
+        // `@@...$document` is an exception even for a `$all` rule.
+        let r = nav("https://both.example/");
+        assert!(!r.matched && r.exception);
+        // The same host as a script is a different request type.
+        assert!(!e.check_network_request("https://evil.example/x.js", "https://page.test/", "script").matched);
+        assert!(e.check_network_request("https://sub.example/", "https://page.test/", "sub_frame").matched);
+    }
+
     #[test]
     fn downloaded_lists_replace_the_builtin_ones() {
         assert_eq!(default_list_names(), strings(&["easylist", "easyprivacy", "easylistpolish", "plainbrowser-removeparam"]));
