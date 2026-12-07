@@ -97,7 +97,10 @@ jobs:
         with:
           name: store-package
           path: pkg
-          retention-days: 1
+          # The submit job waits for the approval in environment `store`, which may take days (a waiting run times
+          # out after 30 days): with 1 day the package was gone when the run was approved 30 hours later
+          # (run 47626877331, "Artifact not found for name: store-package").
+          retention-days: 30
           if-no-files-found: error
 
   # msstore keeps its credentials in the system keyring: libsecret on Linux (missing on the runner image, the CLI then

@@ -18,6 +18,11 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
   Microsoft Store by the automated release pipeline).
 - Package version 0.2.7.0.
 
+### Fixed
+- Store submission: the package artifact passed from the verify job to the submit job was kept for 1 day, so an approval
+  in environment `store` after more than a day failed with "Artifact not found for name: store-package"; it is kept
+  for 30 days now, as long as an approval can wait.
+
 ### Changed
 - CI: the weekly `extensions` run publishes extension updates itself. A newer upstream version whose permissions only
   grew by optional ones is committed to main and built, signed and uploaded without a pull request; a new

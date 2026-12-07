@@ -278,7 +278,9 @@ hand for any tag) and has two jobs:
 The `store` environment has a required reviewer (the maintainer; self-review is allowed because there is only one):
 the `verify` job runs by itself, then `submit` waits for "Review deployments" on the run before anything is sent to
 Partner Center. The pipeline sees a waiting run as running and does not start another; a run that is rejected or times
-out (30 days) counts as a failed submission, and after three of those it opens an issue. The environment also lets
+out (30 days) counts as a failed submission, and after three of those it opens an issue. The package the verify job
+checked travels to the submit job as the artifact `store-package`, kept for 30 days like the approval can wait (with
+1 day an approval after 30 hours failed with "Artifact not found", 2026-12-07). The environment also lets
 only branch `main` read the Partner Center secrets. `commit=false` passes `--noCommit` and leaves a draft in Partner Center. Rollout is the
 `rollout` input, else the variable `STORE_ROLLOUT_PERCENT`, else **100**, which means no gradual rollout (the rollout is
 switched off in the submission metadata). Partner Center accepts no new submission while a gradual rollout of the
