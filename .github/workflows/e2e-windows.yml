@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -46,6 +47,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tag lookup failed" }
           gh attestation verify $zip.FullName --repo $env:REPO --signer-workflow "$env:REPO/.github/workflows/build-windows.yml" --source-ref "refs/tags/$env:TAG" --source-digest $sha
           if ($LASTEXITCODE -ne 0) { throw "$($zip.Name) has no valid build provenance for $env:TAG" }
+          # Checks for a feature are only asserted for a release whose source has it: main-frame blocking
+          # (document_block.cc) came after v0.2.7-beta.1.
+          git cat-file -e "$sha^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw "commit $sha of $env:TAG is not in the checkout" }
+          git cat-file -e "${sha}:src/plainbrowser/adblock/browser/document_block.cc" 2>$null
+          "HAS_DOCUMENT_BLOCK=$([int]($LASTEXITCODE -eq 0))" >> $env:GITHUB_ENV
+          $global:LASTEXITCODE = 0
           Expand-Archive $zip.FullName -DestinationPath C:\e2e\pkg
           $chrome = Get-ChildItem C:\e2e\pkg -Recurse -Filter chrome.exe | Select-Object -First 1
           if (-not $chrome) { throw "no chrome.exe in the package" }
@@ -69,10 +77,12 @@ jobs:
           if ($on -notmatch "ws_control=open") { $problems += "ON: ws_control should open" }
           if ($t -notmatch "\[ON\] frame document requested: False, redirect target requested: False") { $problems += "ON: the frame document or the redirect target reached the server" }
           if ($t -notmatch "\[OFF_killswitch\] frame document requested: True, redirect target requested: True") { $problems += "OFF_killswitch: the frame document and the redirect target should reach the server" }
-          if ($t -notmatch "\[ON\] doc_document=blocked doc_plain=blocked doc_control=loaded, blocked pages requested: False") { $problems += "ON: main-frame navigations: doc_document and doc_plain should be blocked, doc_control loaded, and neither blocked page may reach the server" }
-          foreach ($tag in "OFF_killswitch", "OFF_documentblock") {
-            if ($t -notmatch "\[$tag\] doc_document=loaded doc_plain=loaded doc_control=loaded") { $problems += "${tag}: main-frame navigations should all load" }
-          }
+          if ($env:HAS_DOCUMENT_BLOCK -eq "1") {
+            if ($t -notmatch "\[ON\] doc_document=blocked doc_plain=blocked doc_control=loaded, blocked pages requested: False") { $problems += "ON: main-frame navigations: doc_document and doc_plain should be blocked, doc_control loaded, and neither blocked page may reach the server" }
+            foreach ($tag in "OFF_killswitch", "OFF_documentblock") {
+              if ($t -notmatch "\[$tag\] doc_document=loaded doc_plain=loaded doc_control=loaded") { $problems += "${tag}: main-frame navigations should all load" }
+            }
+          } else { Write-Host "main-frame navigation checks skipped: $env:TAG predates document blocking" }
           if ($problems.Count) { $problems | ForEach-Object { Write-Host "::error::$_" }; throw "$($problems.Count) check(s) failed" }
           Write-Host "test-adblock: all checks passed"
       - name: Cosmetic filtering and list updates (test-cosmetic-lists.ps1)
