@@ -163,7 +163,9 @@ and afterwards the file and their `Cargo.lock` entries are restored. A new confl
 With the repository variable `SCCACHE_BUCKET` set, the build stages compile through sccache with a Cloudflare R2 bucket as
 the cache, shared by all stages and runs; setup and limits in [BUILD_CACHE.md](BUILD_CACHE.md), "Status 2026-11-10".
 It is what should bring a security release (a few hundred changed files) from a full build to a fraction of it; the time
-table below is for a cold cache.
+table below is for a cold cache. Measured so far: about 14 h with a warm cache (v0.2.6-beta.2, prepare plus 3 stages)
+and about 40 h when the cache missed (v0.2.7-beta.1, prepare plus 9 stages); see
+[BUILD_CACHE.md, "Status 2026-12-08: measured in CI"](BUILD_CACHE.md#status-2026-12-08-measured-in-ci).
 
 ### Expected time and cost
 
@@ -174,6 +176,9 @@ table below is for a cold cache.
 | per stage | 3.5 h ninja + about 10 min setup (SDK install, unpack) + about 1 h pack, upload, download | same |
 | wall clock | about 28 to 35 h | over 60 h, and more than 10 stages |
 | runner minutes | about the same as wall clock: the chain is serial | |
+
+In practice the cold-cache estimate was exceeded: about 40 h for the alpha profile in 9 stages (measured, see
+[BUILD_CACHE.md](BUILD_CACHE.md#status-2026-12-08-measured-in-ci)).
 
 For a **public repository** GitHub-hosted standard runners are free (minutes and the artifact storage that comes with
 them; only larger runners are billed), which is what upstream relies on. For a private repository the plan quota

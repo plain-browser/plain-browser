@@ -80,6 +80,7 @@ runs the preprocessor).
 5. **Siso + BuildBuddy/NativeLink**: only with a second build machine, after the toolchain packaging above.
 
 ## Status 2026-11-10: sccache in CI, switched off until a bucket exists
+The cache was switched on later and has been measured in CI since; see "Status 2026-12-08: measured in CI" below.
 `scripts/ci/install-tools.ps1` installs sccache 0.19.0 (checksum pinned) and `scripts/ci/build-stage.ps1` adds
 `cc_wrapper="sccache"` to `flags.windows.gn` for the build stages, both only when the repository variable
 `SCCACHE_BUCKET` is set; without it nothing changes. The credentials reach only the build steps, never `prepare`.
@@ -99,6 +100,27 @@ Not measured yet (no bucket, and the build VM was off). To switch it on:
    "sccache statistics" part of each stage's log and how many stages are still needed. Then measure a real bump.
 The cache is only valid while the Visual Studio and Windows SDK versions and the path `C:\pb` stay the same (the
 compile commands contain them); a runner image update that changes the MSVC version empties it in practice.
+
+## Status 2026-12-08: measured in CI
+The cache is live: the build logs print `compile cache: sccache, bucket plainbrowser-sccache, READ_WRITE`. Figures from
+the `build-windows` job logs, all **measured**:
+
+| Run | Build | Wall clock | sccache |
+|---|---|---|---|
+| 44948094839 | v0.2.5-beta.4, a rebuild of the same Chromium version as the build before it | about 3 h 30 min | |
+| 45495027591 | v0.2.6-beta.2, Chromium 158.0.8127.36 to .88, started 2026-11-24, runner image windows-2022 20261116.370.1 | about 13 h 40 min, prepare plus 3 build stages | stage 1: 25176 compile requests, 24608 hits, 564 misses |
+| 47186620055 | v0.2.7-beta.1, Chromium .88 to .107, started 2026-12-03, runner image windows-2022 20261129.381.1 | about 40 h, prepare plus 9 build stages | stage 1: 13628 requests, 228 hits (1.67 %); stage 9: 1092 requests, 0 hits; no cache errors or timeouts |
+
+Per-stage overhead in the 40-hour run (stage 3, **measured**): artifact download 14 min, 7z unpack 40 min, pack 19 min,
+upload 3 min, tool install 2.5 min; `tree.zip` 12.6 to 14.7 GB.
+
+Why the cache missed in the second bump is **not known**. Candidates:
+- a runner image change in the MSVC or Windows SDK headers (the image moved from 20261116.370.1 to 20261129.381.1);
+- an expiry rule on the R2 bucket (the entries were 8 to 13 days old);
+- a global flag or header change in Chromium.
+
+Upstream's `downloads.ini`, `flags.windows.gn` and `build.py` were identical between the two tags, and both logs show
+Visual Studio 17.14.45.
 
 ## Next steps
 1. Move the shields and adblock strings out of `generated_resources.grd` into a grd under `//plainbrowser`.
