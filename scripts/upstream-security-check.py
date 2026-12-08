@@ -10,12 +10,12 @@ looks security-related. A human reads the marked ones against our patch before t
 usage: upstream-security-check.py --from 156.0.8078.47 --to 156.0.8078.73 [--report FILE]
 The versions are Chromium versions (an ungoogled-chromium-windows tag without its -N.N suffix also works). Uses the
 GitHub mirror chromium/chromium (googlesource's log pages need a login); set GITHUB_TOKEN to avoid the anonymous
-rate limit (one request per upstream commit, a few hundred per patch release).
+rate limit (one request per 100 upstream commits plus one per file our patches edit, about 60 per patch release).
 Not covered: files touched only by the ungoogled patches we revert (patches/upstream-revert.list) and our own
 code under src/plainbrowser, which upstream does not change. Exit code 0 (the report is the result), non-zero on
 a setup error (network, unknown version).
 """
-import argparse, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,8 +66,11 @@ def patched_files():
     return files
 
 
-def upstream_commits(base, head):
-    """Commits reachable from head and not from base, oldest first, with their files."""
+def upstream_commits(base, head, paths):
+    """Commits reachable from head and not from base, oldest first, each with the files of `paths` it touches.
+
+    One listing of head's history per path instead of one detail request per commit: a patch release has over a
+    thousand commits in the range, and the pipeline gives this check four minutes."""
     commits, page = [], 1
     while True:
         data = api("repos/%s/compare/%s...%s?per_page=100&page=%d" % (MIRROR, base, head, page))
@@ -76,12 +79,21 @@ def upstream_commits(base, head):
         if len(commits) >= data.get("total_commits", 0) or not batch:
             break
         page += 1
-    out = []
-    for c in commits:
-        detail = api("repos/%s/commits/%s" % (MIRROR, c["sha"]))
-        out.append({"sha": c["sha"], "message": c["commit"]["message"],
-                    "files": [f["filename"] for f in detail.get("files", [])]})
-    return out
+    in_range = {c["sha"] for c in commits}
+    touched = {}  # sha -> [path]
+    for path in paths:
+        page = 1
+        while True:
+            batch = api("repos/%s/commits?sha=%s&path=%s&per_page=100&page=%d"
+                        % (MIRROR, head, urllib.parse.quote(path), page))
+            hits = [c["sha"] for c in batch if c["sha"] in in_range]
+            for sha in hits:
+                touched.setdefault(sha, []).append(path)
+            # Newest first: once a page holds a commit from before the range (or is not full), the range is done.
+            if len(hits) < len(batch) or len(batch) < 100:
+                break
+            page += 1
+    return [{"sha": c["sha"], "message": c["commit"]["message"], "files": touched.get(c["sha"], [])} for c in commits]
 
 
 def main():
@@ -92,7 +104,7 @@ def main():
     a = ap.parse_args()
     base, head = chromium_version(a.base), chromium_version(a.head)
     ours = patched_files()
-    commits = upstream_commits(base, head)
+    commits = upstream_commits(base, head, ours)
     hits = {}  # path -> [commit]
     for c in commits:
         for f in c["files"]:
