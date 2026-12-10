@@ -88,7 +88,7 @@ v7.1.0, `upload-artifact` v7.0.2, `download-artifact` v8.0.2); Dependabot (`.git
 The release is created with the preinstalled `gh` CLI and `GITHUB_TOKEN`, not a third-party action.
 
 ### Rust crates of the ad blocker
-`gnrt vendor` downloads the crates the tree lacks (about 18, `adblock-v0_13`, `seahash-v4`, ...) from crates.io straight
+`gnrt vendor` downloads the crates the tree lacks (about 19, `adblock-v0_13`, `seahash-v4`, ...) from crates.io straight
 into `third_party/rust/chromium_crates_io/vendor`; it leaves no checksums in `Cargo.lock`. Left alone, cargo would take
 the newest compatible release of each crate on the day of the build, and psl is republished almost daily, so every new
 psl stopped a release in `prepare`. Before `gnrt vendor`, `check-crates.py --seed-lock` therefore adds a registry entry
@@ -103,7 +103,8 @@ one, which fails the build with the new lines, so a human reads the changed crat
 browser (the failure becomes an issue like any source problem). To update the list, copy the lines from the failed (or,
 when the list is empty, the warning) output of the `prepare` log and review them first: download the `.crate` of each
 version from `https://static.crates.io/crates/<name>/<name>-<version>.crate` and compare it with the vendored tree; only
-the files our patches add (`LICENSE` for `seahash` and `flatbuffers`) may differ. The list is part of the
+the files our patches add (`LICENSE` for `seahash` and `flatbuffers`) and the `OWNERS` file gnrt writes when
+`//third_party/rust/<crate>/OWNERS` exists (`base64`) may differ. The list is part of the
 `tree-0` cache key. Unit tests: `scripts/check-crates_test.py` (`patches-check.yml`).
 The adblock version is set in three places: `patches/30-adblock/0000-crate-config.patch` (what the browser is built
 with), `src/plainbrowser/adblock/rs/Cargo.toml` (Linux `cargo test`, About page) and `scripts/adblock-crates.lock`;

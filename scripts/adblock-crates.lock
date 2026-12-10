@@ -6,7 +6,8 @@
 # build asks for exactly them and a new psl release no longer stops it. Moving a crate to another version is a deliberate
 # edit of its line: new version and tree hash, reviewed as follows.
 # Review before adding a line: download https://static.crates.io/crates/<name>/<name>-<version>.crate, unpack it and compare
-# it with the vendored directory; only the files our patches add (LICENSE of seahash and flatbuffers) may differ.
+# it with the vendored directory; only the files our patches add (LICENSE of seahash and flatbuffers) and the OWNERS file gnrt
+# generates for crates Chromium has a //third_party/rust/<crate>/OWNERS for may differ.
 #
 # Reviewed 2026-11-19 from the tree of the v0.2.3-beta.1 build (run 44322817201): every one of these 18 trees is byte for byte
 # the .crate file from static.crates.io of that version, plus .cargo-checksum.json (written by gnrt, {"files":{}}) and, for
@@ -22,9 +23,15 @@
 # psl-2.1.250.crate from static.crates.io plus .cargo-checksum.json; compared with 2.1.248, only data/rules.txt (5 suffixes
 # added), src/list.rs (generated from it), the version in Cargo.toml/Cargo.lock, the crate's own dev lock entries
 # (itoa 1.0.19, syn 3.0.10) and .cargo_vcs_info.json differ; dependencies unchanged, no build.rs.
+# base64-v0_22 added on 2026-12-10 (build of v0.2.8-beta.1, run 48491292098): Chromium 158 vendored base64 0.22.1 itself,
+# Chromium 159 moved to base64 0.23.1, so gnrt now downloads 0.22.1 for adblock (base64 = "0.22"; 0.22.1 is the newest 0.22).
+# The tree that run reported is byte for byte base64-0.22.1.crate from static.crates.io (SHA-256 72b3254f..., as in the
+# crates.io index) plus .cargo-checksum.json and the OWNERS file gnrt writes when //third_party/rust/<crate>/OWNERS exists
+# ("file://third_party/rust\base64\OWNERS" on Windows); every other file equals Chromium 158's own vendored copy. No build.rs.
 adblock-v0_13 0.13.3 839b905ebd9b9275db6dfe6d4832d5892a40afc03ce819a01be9833a08090794
 addr-v0_15 0.15.6 8c4e69f936cc6bdb3c2c665345c8a2a0d3059917eca45147e1e0c17a4568d28b
 arrayvec-v0_7 0.7.8 a6f2eb1f8685407a9200cccbf96cc769e208febec74aaf8cbb910ddc146e0554
+base64-v0_22 0.22.1 5e25c14f01ae6ebfa7cd7b72eab3052ae40ff81f521ea5ef5f2cd0fee0a8a3bf
 flatbuffers-v25 25.12.19 25c87ef9a90aef150d74b9146805a35a4f277f2b9ff17ff89cb1c3c3ef99811d
 form_urlencoded-v1 1.2.2 e9f9e3ba539b346f729d8a627a75e637dfdeb70d8f13368248e0b655b12b4843
 idna-v1 1.1.0 6b5d09d00852b1b643f6dcc362fe00f69c4d933f3123703393e1d30185702159

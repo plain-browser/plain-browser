@@ -5,6 +5,19 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.8-beta.2] - 2026-12-10 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
+
+### Changed
+- Package version 0.2.8.0 (unchanged).
+- 0.2.8-beta.1 was tagged but its build stopped in `prepare` and produced nothing (see Fixed), so this version is the
+  same content with that fixed.
+
+### Fixed
+- The adblock crates check stopped the build: Chromium 159 moved its own base64 crate from 0.22.1 to 0.23.1, so
+  `gnrt vendor` now downloads base64 0.22.1 for adblock (which needs 0.22). The tree was reviewed against the `.crate`
+  from crates.io (identical, plus the `.cargo-checksum.json` and `OWNERS` files gnrt writes; the same files Chromium 158
+  shipped) and added to `scripts/adblock-crates.lock`.
+
 ## [0.2.8-beta.1] - 2026-12-10 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
 
 ### Changed

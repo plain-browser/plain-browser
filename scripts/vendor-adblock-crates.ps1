@@ -1,6 +1,6 @@
 <# Vendor the adblock-rust crates into the ungoogled-chromium-windows tree and generate their GN targets.
    Prerequisite: scripts\apply-plainbrowser.ps1 has applied patches\series (including
-   30-adblock\0000-crate-config.patch). Needs network (cargo downloads ~18 crates).
+   30-adblock\0000-crate-config.patch). Needs network (cargo downloads ~19 crates).
    Order matters and each step below fixed a failure seen on Chromium 156.0.8078.47:
    1. .cargo\config.toml must exist (it makes cargo read crates from vendor\).
    2. gnrt vendor, with DEPOT_TOOLS_WIN_TOOLCHAIN=0 and the VS environment.
