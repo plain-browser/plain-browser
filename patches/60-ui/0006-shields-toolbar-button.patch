@@ -10,7 +10,7 @@ of the class: both anchors that upstream edits to the toolbar never move.
 ---
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -480,6 +480,10 @@
+@@ -477,6 +477,10 @@
      location_bar_ = toolbar_webview_->GetLocationBar();
    }
  
@@ -34,7 +34,7 @@ of the class: both anchors that upstream edits to the toolbar never move.
  
  #include <memory>
  #include <optional>
-@@ -506,6 +510,9 @@
+@@ -484,6 +488,9 @@
    bool should_show_glic_actor_ = false;
  
    bool was_mouse_down_ = false;

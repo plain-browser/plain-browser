@@ -4,12 +4,12 @@
 #define PLAINBROWSER_COMMON_VERSION_H_
 
 // Full product version, for chrome://version and logs.
-#define PLAINBROWSER_VERSION_FULL "0.2.7-beta.1"
+#define PLAINBROWSER_VERSION_FULL "0.2.8-beta.1"
 // major.minor.patch only: the part allowed in network requests.
-#define PLAINBROWSER_VERSION "0.2.7"
+#define PLAINBROWSER_VERSION "0.2.8"
 // Upstream versions shown on chrome://settings/help (patches/60-ui/0012).
-#define PLAINBROWSER_CHROMIUM_VERSION "158.0.8127.107"
-#define PLAINBROWSER_UNGOOGLED_VERSION "158.0.8127.107-1.1"
+#define PLAINBROWSER_CHROMIUM_VERSION "159.0.8154.58"
+#define PLAINBROWSER_UNGOOGLED_VERSION "159.0.8154.58-1.1"
 #define PLAINBROWSER_ADBLOCK_VERSION "0.13.3"
 
 #endif  // PLAINBROWSER_COMMON_VERSION_H_

@@ -26,7 +26,7 @@ fetches, so it stays empty. Verified upstream by chrome/browser/chrome_global_pr
 +BASE_FEATURE(kUniversalOptOutSettings, base::FEATURE_ENABLED_BY_DEFAULT);
  
  BASE_FEATURE(kUniversalOptOutUpdateOnGeoLocationChanged,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+              base::FEATURE_ENABLED_BY_DEFAULT);
 @@ -62,8 +64,10 @@
  const base::FeatureParam<std::string> kTargetLocations{
      &kUniversalOptOut, "target_locations", "us-ca"};
@@ -53,7 +53,7 @@ fetches, so it stays empty. Verified upstream by chrome/browser/chrome_global_pr
  }  // namespace universal_optout::prefs
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3634,8 +3634,9 @@
+@@ -3692,8 +3692,9 @@
      },
      {
        // Gates the navigator.globalPrivacyControl JavaScript API.

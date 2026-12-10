@@ -3,7 +3,7 @@ Subject: [ui] Never show the Chrome Web Store shortcut on the New Tab page
 ---
 --- a/chrome/browser/history/top_sites_factory.cc
 +++ b/chrome/browser/history/top_sites_factory.cc
-@@ -68,6 +68,8 @@
+@@ -103,6 +103,8 @@
    PrefService* pref_service = profile->GetPrefs();
    bool hide_web_store_icon =
        pref_service->GetBoolean(policy::policy_prefs::kHideWebStoreIcon);

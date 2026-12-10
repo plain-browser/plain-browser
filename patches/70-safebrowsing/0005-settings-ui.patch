@@ -37,39 +37,38 @@ settings_strings.grdp or in the generated .xtb files.
  import '../settings_page/settings_subpage.js';
  import '../privacy_page/personalization_options.js';
  
---- a/chrome/browser/resources/settings/privacy_page/security/security_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html
-@@ -12,7 +12,7 @@
-           pref-key="generated.safe_browsing"
-           selectable-elements="cr-radio-button, settings-collapse-radio-button"
-           @change="${this.onSafeBrowsingRadioChange_}">
--        <settings-collapse-radio-button id="safeBrowsingEnhanced"
-+        <settings-collapse-radio-button id="safeBrowsingEnhanced" hidden
-             name="${SafeBrowsingSetting.ENHANCED}"
-             pref-key="generated.safe_browsing"
-             label="$i18n{safeBrowsingEnhanced}"
-@@ -94,7 +94,7 @@
-           </div>
-         </settings-collapse-radio-button>
-         <settings-collapse-radio-button id="safeBrowsingStandard"
--            ?no-collapse="${this.hideExtendedReportingRadioButton_}"
-+            no-collapse
-             name="${SafeBrowsingSetting.STANDARD}"
-             pref-key="generated.safe_browsing"
-             label="$i18n{safeBrowsingStandard}"
-@@ -208,12 +208,6 @@
-         @click="${this.onManageCertificatesClick_}" external>
-     </cr-link-row>
+--- a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+@@ -19,7 +19,7 @@
+         pref-key="generated.safe_browsing"
+         selectable-elements="cr-radio-button, settings-collapse-radio-button"
+         @change="${this.onSafeBrowsingRadioChange_}">
+-      <settings-collapse-radio-button id="safeBrowsingEnhanced"
++      <settings-collapse-radio-button id="safeBrowsingEnhanced" hidden
+           name="${SafeBrowsingSetting.ENHANCED}"
+           pref-key="generated.safe_browsing" label="$i18n{safeBrowsingEnhanced}"
+           sub-label="$i18n{safeBrowsingEnhancedDescUpdated}"
+@@ -100,7 +100,7 @@
+         </div>
+       </settings-collapse-radio-button>
+       <settings-collapse-radio-button id="safeBrowsingStandard"
+-          ?no-collapse="${this.hideExtendedReportingRadioButton_}"
++          no-collapse
+           name="${SafeBrowsingSetting.STANDARD}"
+           pref-key="generated.safe_browsing" label="$i18n{safeBrowsingStandard}"
+           sub-label="${this.getSafeBrowsingStandardSubLabel_()}"
+@@ -211,11 +211,6 @@
+       @click="${this.onManageCertificatesClick_}" external>
+   </cr-link-row>
  
--    <cr-link-row id="advancedProtectionProgramLink" class="hr"
--        label="$i18n{advancedProtectionProgramTitle}"
--        sub-label="$i18n{advancedProtectionProgramDesc}"
--        @click="${this.onAdvancedProtectionProgramLinkClick_}"
--        external>
--    </cr-link-row>
-     ${this.showDisableSafebrowsingDialog_ ? html`
-       <settings-simple-confirmation-dialog
-           title-text="$i18n{safeBrowsingDisableDialog}"
+-  <cr-link-row id="advancedProtectionProgramLink" class="hr"
+-      label="$i18n{advancedProtectionProgramTitle}"
+-      sub-label="$i18n{advancedProtectionProgramDesc}"
+-      @click="${this.onAdvancedProtectionProgramLinkClick_}" external>
+-  </cr-link-row>
+   ${this.showDisableSafebrowsingDialog_ ? html`
+     <settings-simple-confirmation-dialog
+         title-text="$i18n{safeBrowsingDisableDialog}"
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 @@ -29,7 +29,6 @@
@@ -98,7 +97,7 @@ settings_strings.grdp or in the generated .xtb files.
  #include "plainbrowser/shields/ui/shields_settings_strings.h"
  
  #include <string>
-@@ -4680,6 +4681,7 @@
+@@ -4621,6 +4622,7 @@
  
    // Plain Browser: last, so that our strings may replace Chromium's.
    plainbrowser::shields::AddSettingsStrings(html_source);

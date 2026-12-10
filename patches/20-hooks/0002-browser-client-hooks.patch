@@ -21,7 +21,7 @@ src/plainbrowser/hooks and never changes this patch.
  
  #include <algorithm>
  #include <iterator>
-@@ -3158,6 +3162,9 @@
+@@ -3170,6 +3174,9 @@
  #endif
  
    if (process_type == switches::kRendererProcess) {
@@ -31,7 +31,7 @@ src/plainbrowser/hooks and never changes this patch.
      content::RenderProcessHost* process =
          content::RenderProcessHost::FromID(child_process_id);
      if (process) {
-@@ -5735,6 +5742,8 @@
+@@ -5815,6 +5822,8 @@
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
@@ -40,7 +40,7 @@ src/plainbrowser/hooks and never changes this patch.
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
-@@ -7045,6 +7054,10 @@
+@@ -7159,6 +7168,10 @@
  
  bool ChromeContentBrowserClient::WillInterceptWebSocket(
      content::RenderFrameHost* frame) {
@@ -51,7 +51,7 @@ src/plainbrowser/hooks and never changes this patch.
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    if (!frame) {
      return false;
-@@ -7087,6 +7100,9 @@
+@@ -7201,6 +7214,9 @@
      mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
          handshake_client,
      content::ContentBrowserClient::WebSocketOptions options) {
@@ -61,10 +61,10 @@ src/plainbrowser/hooks and never changes this patch.
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    // TODO(crbug.com/40195467): Request w/o a frame also should be proxied.
    if (!frame) {
-@@ -7097,10 +7113,18 @@
+@@ -7211,10 +7227,18 @@
            frame->GetBrowserContext());
  
-   DCHECK(web_request_api);
+   CHECK(web_request_api, base::NotFatalUntil::M163);
 -  web_request_api->ProxyWebSocket(
 -      frame, std::move(factory), url, site_for_cookies, user_agent,
 -      std::move(handshake_client), std::move(options.header_client));
@@ -97,7 +97,7 @@ src/plainbrowser/hooks and never changes this patch.
  
  // This file exposes services from the browser to child processes.
  
-@@ -239,6 +243,9 @@
+@@ -199,6 +203,9 @@
    registry->AddInterface<metrics::mojom::CallStackProfileCollector>(
        base::BindRepeating(&metrics::CallStackProfileCollector::Create));
  

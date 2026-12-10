@@ -20,7 +20,7 @@ and the locale .pak files carry the strings without any change to the repack rul
      <file path="resources/generated_resources_pt-BR.xtb" lang="pt-BR" />
      <file path="resources/generated_resources_pt-PT.xtb" lang="pt-PT" />
      <file path="resources/generated_resources_ro.xtb" lang="ro" />
-@@ -309,6 +311,11 @@
+@@ -311,6 +313,11 @@
  
        <!-- Shortcut Input specific strings -->
        <part file="shortcut_input_strings.grdp" />
@@ -34,7 +34,7 @@ and the locale .pak files carry the strings without any change to the repack rul
        <if expr="is_chromeos">
 --- a/chrome/app/generated_resources.grd.gritdeps
 +++ b/chrome/app/generated_resources.grd.gritdeps
-@@ -108,3 +108,5 @@
+@@ -109,3 +109,5 @@
  chrome/app/support_tool_strings.grdp
  chrome/app/vr_strings.grdp
  chrome/app/whats_new_strings.grdp

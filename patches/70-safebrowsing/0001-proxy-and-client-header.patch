@@ -11,7 +11,7 @@ infra/safebrowsing-proxy/README.md, section "Chromium side".
 ---
 --- a/components/safe_browsing/core/browser/db/BUILD.gn
 +++ b/components/safe_browsing/core/browser/db/BUILD.gn
-@@ -243,6 +243,7 @@
+@@ -227,6 +227,7 @@
      ":sb_protocol_config",
      "//base",
      "//components/safe_browsing/core/common:features",
@@ -32,7 +32,7 @@ infra/safebrowsing-proxy/README.md, section "Chromium side".
  
  #include <algorithm>
  #include <string_view>
-@@ -166,6 +170,19 @@
+@@ -174,6 +178,19 @@
    hosts->push_back(host);
  }
  
@@ -52,7 +52,7 @@ infra/safebrowsing-proxy/README.md, section "Chromium side".
  }  // namespace
  
  void SetSbV4UrlPrefixForTesting(const char* url_prefix) {
-@@ -178,7 +195,7 @@
+@@ -186,7 +203,7 @@
  
  const char* GetSbV5UrlPrefix() {
    return g_sbv5_url_prefix_for_testing ? g_sbv5_url_prefix_for_testing
@@ -61,7 +61,7 @@ infra/safebrowsing-proxy/README.md, section "Chromium side".
  }
  
  std::string GetReportUrl(const SBProtocolConfig& config,
-@@ -588,10 +605,11 @@
+@@ -590,10 +607,11 @@
      net::HttpRequestHeaders* headers) {
    const char* url_prefix = g_sbv4_url_prefix_for_testing
                                 ? g_sbv4_url_prefix_for_testing

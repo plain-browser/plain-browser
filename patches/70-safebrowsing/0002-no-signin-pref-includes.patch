@@ -9,7 +9,7 @@ tracked-pref entries in chrome_pref_service_factory.cc, which shared a hunk with
 ---
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -71,7 +71,6 @@
+@@ -70,7 +70,6 @@
  #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
  #include "components/saved_tab_groups/public/pref_names.h"
  #include "components/search_engines/default_search_manager.h"
@@ -19,7 +19,7 @@ tracked-pref entries in chrome_pref_service_factory.cc, which shared a hunk with
  #include "components/supervised_user/core/common/pref_names.h"
 --- a/chrome/browser/policy/configuration_policy_handler_list_factory.cc
 +++ b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
-@@ -140,7 +140,6 @@
+@@ -138,7 +138,6 @@
  #include "components/security_interstitials/core/https_only_mode_policy_handler.h"
  #include "components/security_interstitials/core/pref_names.h"
  #include "components/signin/public/base/signin_buildflags.h"
@@ -55,8 +55,8 @@ tracked-pref entries in chrome_pref_service_factory.cc, which shared a hunk with
      {34, enterprise_signin::prefs::kPolicyRecoveryToken,
       EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
       ValueType::IMPERSONAL},
---- a/chrome/browser/safe_browsing/chrome_password_protection_service_sync_browsertest.cc
-+++ b/chrome/browser/safe_browsing/chrome_password_protection_service_sync_browsertest.cc
+--- a/chrome/browser/safe_browsing/password_protection/chrome_password_protection_service_sync_browsertest.cc
++++ b/chrome/browser/safe_browsing/password_protection/chrome_password_protection_service_sync_browsertest.cc
 @@ -29,7 +29,6 @@
  #include "components/safe_browsing/content/browser/password_protection/password_protection_request_content.h"
  #include "components/safe_browsing/core/common/safe_browsing_prefs.h"

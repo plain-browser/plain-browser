@@ -7,7 +7,7 @@ a new feature adds itself there and this patch never changes.
 ---
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1046,6 +1046,7 @@
+@@ -1043,6 +1043,7 @@
    }
  
    deps = [

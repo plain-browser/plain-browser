@@ -30,16 +30,12 @@ uc:core/ungoogled-chromium/remove-unused-preferences-fields.patch
   chrome/browser/prefs/chrome_command_line_pref_store.cc 2
   chrome/browser/prefs/chrome_pref_service_factory.cc 2
   chrome/browser/prefs/pref_functional_browsertest.cc 3
-  chrome/browser/resources/settings/privacy_page/security/security_page.html 2
+  chrome/browser/resources/settings/privacy_page/security/security_page.html.ts 2
   chrome/browser/resources/settings/privacy_page/security/security_page.ts 9
   chrome/browser/resources/settings/site_settings/site_settings_page.ts 1
-  chrome/browser/safe_browsing/advanced_protection_status_manager_desktop.cc 4
-  chrome/browser/safe_browsing/advanced_protection_status_manager_unittest.cc 1
+  chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager_desktop.cc 4
+  chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager_unittest.cc 1
   chrome/browser/safe_browsing/android/services_delegate_android.h 1
-  chrome/browser/safe_browsing/chrome_password_protection_service.cc 5
-  chrome/browser/safe_browsing/chrome_password_protection_service.h 1
-  chrome/browser/safe_browsing/chrome_password_protection_service_browsertest.cc 1
-  chrome/browser/safe_browsing/chrome_password_protection_service_sync_browsertest.cc 1
   chrome/browser/safe_browsing/download_protection/check_client_download_request.cc 1
   chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc 1
   chrome/browser/safe_browsing/download_protection/download_protection_service_unittest.cc 1
@@ -49,8 +45,12 @@ uc:core/ungoogled-chromium/remove-unused-preferences-fields.patch
   chrome/browser/safe_browsing/incident_reporting/last_download_finder_unittest.cc 1
   chrome/browser/safe_browsing/incident_reporting/state_store.cc 1
   chrome/browser/safe_browsing/incident_reporting/state_store_unittest.cc 1
+  chrome/browser/safe_browsing/interstitials/safe_browsing_blocking_page_test.cc 1
   chrome/browser/safe_browsing/metrics/safe_browsing_metrics_provider.cc 1
-  chrome/browser/safe_browsing/safe_browsing_blocking_page_test.cc 1
+  chrome/browser/safe_browsing/password_protection/chrome_password_protection_service.cc 5
+  chrome/browser/safe_browsing/password_protection/chrome_password_protection_service.h 1
+  chrome/browser/safe_browsing/password_protection/chrome_password_protection_service_browsertest.cc 1
+  chrome/browser/safe_browsing/password_protection/chrome_password_protection_service_sync_browsertest.cc 1
   chrome/browser/safe_browsing/safe_browsing_service.cc 5
   chrome/browser/safe_browsing/safe_browsing_service.h 3
   chrome/browser/safe_browsing/telemetry/android/android_telemetry_service.cc 2
@@ -64,8 +64,8 @@ uc:core/ungoogled-chromium/remove-unused-preferences-fields.patch
   chrome/browser/ui/safety_hub/menu_notification_service.cc 2
   chrome/browser/ui/safety_hub/safe_browsing_result.cc 2
   chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc 1
-  chrome/browser/ui/views/safe_browsing/password_reuse_modal_warning_dialog.cc 2
-  chrome/browser/ui/views/safe_browsing/password_reuse_modal_warning_dialog.h 1
+  chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.cc 2
+  chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.h 1
   chrome/browser/ui/webui/browser_command/browser_command_handler.cc 2
   chrome/browser/ui/webui/downloads/downloads_dom_handler.cc 1
   chrome/browser/ui/webui/management/management_ui_handler.cc 1
@@ -82,15 +82,15 @@ uc:core/ungoogled-chromium/remove-unused-preferences-fields.patch
   components/password_manager/core/browser/password_sync_util.cc 2
   components/password_manager/core/browser/store_metrics_reporter.cc 2
   components/password_manager/core/browser/sync_credentials_filter_unittest.cc 1
-  components/safe_browsing/content/browser/base_blocking_page.cc 1
   components/safe_browsing/content/browser/client_side_detection_service.cc 1
-  components/safe_browsing/content/browser/safe_browsing_navigation_observer_manager.cc 2
+  components/safe_browsing/content/browser/interstitials/base_blocking_page.cc 1
+  components/safe_browsing/content/browser/interstitials/ui_manager.cc 1
+  components/safe_browsing/content/browser/interstitials/ui_manager_unittest.cc 1
+  components/safe_browsing/content/browser/navigation_observer/safe_browsing_navigation_observer_manager.cc 2
   components/safe_browsing/content/browser/triggers/suspicious_site_trigger_unittest.cc 1
   components/safe_browsing/content/browser/triggers/trigger_manager.cc 1
   components/safe_browsing/content/browser/triggers/trigger_throttler.cc 2
   components/safe_browsing/content/browser/triggers/trigger_throttler_unittest.cc 1
-  components/safe_browsing/content/browser/ui_manager.cc 1
-  components/safe_browsing/content/browser/ui_manager_unittest.cc 1
   components/safe_browsing/core/browser/db/sb_local_database_manager.cc 3
   components/safe_browsing/core/browser/db/sb_local_database_manager.h 3
   components/safe_browsing/core/browser/db/sb_protocol_manager_util.cc 2
@@ -98,16 +98,16 @@ uc:core/ungoogled-chromium/remove-unused-preferences-fields.patch
   components/safe_browsing/core/browser/db/util.h 1
   components/safe_browsing/core/browser/db/v4_update_protocol_manager.cc 2
   components/safe_browsing/core/browser/db/v4_update_protocol_manager.h 2
+  components/safe_browsing/core/browser/metrics_collector/safe_browsing_metrics_collector.cc 9
   components/safe_browsing/core/browser/password_protection/password_protection_service_base.h 2
   components/safe_browsing/core/browser/realtime/policy_engine.cc 3
   components/safe_browsing/core/browser/realtime/url_lookup_service.cc 5
   components/safe_browsing/core/browser/realtime/url_lookup_service_base.cc 1
-  components/safe_browsing/core/browser/safe_browsing_metrics_collector.cc 9
   components/safe_browsing/core/browser/tailored_security_service/tailored_security_service.cc 3
   components/safe_browsing/core/browser/tailored_security_service/tailored_security_service_observer_util.cc 2
   components/safe_browsing/core/browser/web_ui/safe_browsing_ui_handler.cc 1
   components/safe_browsing/core/common/BUILD.gn 1
-  components/safe_browsing/core/common/hashprefix_realtime/hash_realtime_utils.cc 2
+  components/safe_browsing/core/common/hashprefix_realtime/hash_realtime_utils.cc 3
   components/safe_browsing/core/common/safe_browsing_policy_handler.cc 3
   components/safe_browsing/core/common/safe_browsing_prefs_unittest.cc 1
   components/safety_check/safety_check.cc 2
@@ -123,7 +123,7 @@ uc:core/ungoogled-chromium/remove-unused-preferences-fields.patch
   components/sync_preferences/common_syncable_prefs_database.cc 3
   extensions/browser/extension_allowlist.cc 4
 uc:extra/ungoogled-chromium/remove-uneeded-ui.patch
-  chrome/browser/resources/settings/privacy_page/security/security_page.html 1
+  chrome/browser/resources/settings/privacy_page/security/security_page.html.ts 1
 ucw:ungoogled-chromium/windows/windows-fix-building-without-safebrowsing.patch
   chrome/app/BUILD.gn 1
   chrome/browser/chrome_content_browser_client.cc 2
@@ -131,4 +131,4 @@ ucw:ungoogled-chromium/windows/windows-fix-building-without-safebrowsing.patch
   chrome/browser/safe_browsing/safe_browsing_dummy.cc 1
   chrome/browser/ui/views/page_info/BUILD.gn 1
   components/safe_browsing/buildflags.gni 1
-  components/safe_browsing/core/browser/ping_manager.cc 2
+  components/safe_browsing/core/browser/ping_manager/ping_manager.cc 1

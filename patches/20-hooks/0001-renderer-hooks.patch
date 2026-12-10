@@ -22,7 +22,7 @@ DidInitializeWorkerContextOnWorkerThread, which chrome does not override: finger
  
  #include <functional>
  #include <memory>
-@@ -647,6 +651,8 @@
+@@ -648,6 +652,8 @@
    // definition of |ExposeChromeRendererInterfacesToBrowser()| to ensure
    // security review coverage.
    ExposeChromeRendererInterfacesToBrowser(this, binders);
@@ -31,7 +31,7 @@ DidInitializeWorkerContextOnWorkerThread, which chrome does not override: finger
  }
  
  void ChromeContentRendererClient::RenderFrameCreated(
-@@ -656,6 +662,8 @@
+@@ -657,6 +663,8 @@
    service_manager::BinderRegistry* registry = render_frame_observer->registry();
  
    new prerender::NoStatePrefetchRenderFrameObserver(render_frame);
@@ -40,7 +40,7 @@ DidInitializeWorkerContextOnWorkerThread, which chrome does not override: finger
  
    auto content_settings_delegate =
        std::make_unique<ChromeContentSettingsAgentDelegate>(render_frame);
-@@ -1356,6 +1364,12 @@
+@@ -1374,6 +1382,12 @@
      return;
  #endif
  
@@ -53,7 +53,7 @@ DidInitializeWorkerContextOnWorkerThread, which chrome does not override: finger
    if (!target_url.ProtocolIs(chrome::kChromeSearchScheme)) {
      return;
    }
-@@ -1445,6 +1459,12 @@
+@@ -1463,6 +1477,12 @@
  ChromeContentRendererClient::CreateWebSocketHandshakeThrottleProvider() {
    return std::make_unique<WebSocketHandshakeThrottleProviderImpl>(
        browser_interface_broker_.get());
@@ -66,7 +66,7 @@ DidInitializeWorkerContextOnWorkerThread, which chrome does not override: finger
  }
  
  bool ChromeContentRendererClient::ShouldUseCodeCacheWithHashing(
-@@ -1658,8 +1678,12 @@
+@@ -1681,8 +1701,12 @@
  std::unique_ptr<blink::URLLoaderThrottleProvider>
  ChromeContentRendererClient::CreateURLLoaderThrottleProvider(
      blink::URLLoaderThrottleProviderType provider_type) {
@@ -83,7 +83,7 @@ DidInitializeWorkerContextOnWorkerThread, which chrome does not override: finger
  blink::WebFrame* ChromeContentRendererClient::FindFrame(
 --- a/chrome/renderer/chrome_content_renderer_client.h
 +++ b/chrome/renderer/chrome_content_renderer_client.h
-@@ -164,6 +164,8 @@
+@@ -167,6 +167,8 @@
        content::RenderFrame* render_frame) override;
    std::unique_ptr<blink::WebSocketHandshakeThrottleProvider>
    CreateWebSocketHandshakeThrottleProvider() override;

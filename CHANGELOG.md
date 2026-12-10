@@ -5,6 +5,19 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.8-beta.1] - 2026-12-10 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
+
+### Changed
+- Chromium base updated from 158.0.8127.107 to 159.0.8154.58 (upstream update, built and submitted to the
+  Microsoft Store by the automated release pipeline).
+- Patches adapted to Chromium 159: the Settings privacy and security pages are now `.html.ts` Lit templates (the
+  shields section in 60-ui/0009 and the Safe Browsing radios in 70-safebrowsing/0005 moved there; the shields
+  element stays in `web_component_files`), the password protection browser test moved to
+  `safe_browsing/password_protection/` (70-safebrowsing/0002), `CreateWebSocket` checks the WebRequest API with
+  `CHECK` (20-hooks/0002), and the adblock crate config sits before Chromium's new `[patch.crates-io]` table
+  (30-adblock/0000). `upstream-revert.hunks` follows the Safe Browsing files upstream moved into subdirectories.
+- Package version 0.2.8.0.
+
 ### Added
 - Ad blocker: main-frame navigations are checked against the lists (`$document`, `$all` and plain `||host^` rules, as
   in uBlock Origin). A blocked page is replaced by a block page with a "Proceed anyway" link; the shield button turns

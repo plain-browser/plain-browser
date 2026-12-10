@@ -24,7 +24,7 @@ ms-settings:defaultapps?registeredAUMID=<that ID>, the package app's page in Set
  
  #include <objbase.h>
  
-@@ -789,6 +793,11 @@
+@@ -797,6 +801,11 @@
  }
  
  DefaultWebClientState GetDefaultBrowser() {
@@ -36,7 +36,7 @@ ms-settings:defaultapps?registeredAUMID=<that ID>, the package app's page in Set
    return GetDefaultWebClientStateFromShellUtilDefaultState(
        ShellUtil::GetChromeDefaultState());
  }
-@@ -868,6 +877,10 @@
+@@ -876,6 +885,10 @@
    static constexpr std::wstring_view kSchemes[] = {L"http", L"https"};
    OpenSystemSettingsHelper::Begin(kSchemes, std::move(on_finished_callback));
  

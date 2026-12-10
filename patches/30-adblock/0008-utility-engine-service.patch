@@ -21,7 +21,7 @@ service factory; the GN dependency is in 00-build/0001.
  
  #include <memory>
  #include <utility>
-@@ -156,6 +160,13 @@
+@@ -160,6 +164,13 @@
  
  namespace {
  
@@ -35,7 +35,7 @@ service factory; the GN dependency is in 00-build/0001.
  auto RunFilePatcher(mojo::PendingReceiver<patch::mojom::FilePatcher> receiver) {
    return std::make_unique<patch::FilePatcherImpl>(std::move(receiver));
  }
-@@ -491,6 +502,7 @@
+@@ -507,6 +518,7 @@
  }
  
  void RegisterMainThreadServices(mojo::ServiceFactory& services) {
