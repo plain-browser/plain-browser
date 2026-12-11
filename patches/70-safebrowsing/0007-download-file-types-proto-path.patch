@@ -1,0 +1,21 @@
+From: Plain Browser
+Subject: [safebrowsing] Point the extensions download_file_types_proto dependency at its Chromium 159 path
+
+Category: 70-safebrowsing. ungoogled's upstream-fixes/missing-dependencies.patch adds
+//components/safe_browsing/content/common/proto:download_file_types_proto to chrome/browser/extensions, and
+its fix-building-without-safebrowsing.patch removes that line again. We keep Safe Browsing and do not apply the
+latter (patches/upstream-revert.list), so the dependency stays. Chromium 159 moved the proto to
+components/safe_browsing/content/common/file_type_policies/proto, and the old path makes `gn gen` fail. This
+patch keeps the dependency and only corrects its path. Drop it once ungoogled updates the path itself.
+---
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -1056,7 +1056,7 @@ source_set("extensions") {
+       "//components/resources",
+       "//components/safe_browsing:buildflags",
+       "//components/safe_browsing/content/browser/web_ui",
+-      "//components/safe_browsing/content/common/proto:download_file_types_proto",
++      "//components/safe_browsing/content/common/file_type_policies/proto:download_file_types_proto",
+       "//components/safe_browsing/core/common/proto:csd_proto",
+       "//components/search_engines",
+       "//components/services/unzip/public/cpp",

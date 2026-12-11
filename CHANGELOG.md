@@ -5,6 +5,22 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.8-beta.3] - 2026-12-11 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
+
+### Changed
+- Package version 0.2.8.0 (unchanged).
+- 0.2.8-beta.2 was tagged but its build stopped at `gn gen` and produced nothing (see Fixed), so this version is the
+  same content with that fixed.
+
+### Fixed
+- `gn gen` failed: ungoogled's `missing-dependencies.patch` adds `download_file_types_proto` to
+  `chrome/browser/extensions` under its old path, and Chromium 159 moved that proto to
+  `components/safe_browsing/content/common/file_type_policies/proto`. ungoogled removes the line again together with
+  Safe Browsing; we keep Safe Browsing, so 70-safebrowsing/0007 corrects the path.
+- The pruned default download file-type policy (`empty_file_type_policy.pb`) moved to
+  `components/safe_browsing/content/resources/download_file_types/`; `patches/upstream-revert.list` keeps it under
+  the new path.
+
 ## [0.2.8-beta.2] - 2026-12-10 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
 
 ### Changed

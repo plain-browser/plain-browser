@@ -42,4 +42,5 @@
 70-safebrowsing/0004-public-phishing-list.patch
 70-safebrowsing/0005-settings-ui.patch
 70-safebrowsing/0006-public-phishing-severity.patch
+70-safebrowsing/0007-download-file-types-proto-path.patch
 90-defaults/0001-global-privacy-control.patch
