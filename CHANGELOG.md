@@ -5,6 +5,18 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.8-beta.4] - 2026-12-11 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
+
+### Changed
+- Package version 0.2.8.0 (unchanged).
+- 0.2.8-beta.3 was tagged but its build stopped at `gn gen` and produced nothing (see Fixed), so this version is the
+  same content with that fixed.
+
+### Fixed
+- `gn gen` failed: Chromium 159 accepts `crate_name` in `rust_static_library` only for third-party code. The ad
+  blocker's cxx bridge (`//plainbrowser/adblock:ffi`) now sets the same name through
+  `unsafe_globally_unique_crate_name`.
+
 ## [0.2.8-beta.3] - 2026-12-11 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
 
 ### Changed

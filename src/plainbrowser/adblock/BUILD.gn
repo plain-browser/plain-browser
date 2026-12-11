@@ -29,7 +29,9 @@ source_set("common") {
 # The adblock crate and its dependencies are vendored into
 # //third_party/rust/chromium_crates_io by patches/30-adblock (generated with gnrt).
 rust_static_library("ffi") {
-  crate_name = "plainbrowser_adblock_ffi"
+  # Chromium 159 accepts `crate_name` only under third_party; the name is
+  # unique through its plainbrowser_ prefix.
+  unsafe_globally_unique_crate_name = "plainbrowser_adblock_ffi"
   crate_root = "rs/src/lib.rs"
   sources = [
     "rs/src/lib.rs",
