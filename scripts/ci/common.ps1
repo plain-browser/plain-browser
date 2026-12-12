@@ -69,6 +69,28 @@ function Import-VsEnv {
   $env:vs2022_install = $vs
 }
 
+# Prints what decides whether a compiled object can be taken from the compile cache: the MSVC toolset and Windows SDK on
+# the runner image, and the clang-cl that ships with the Chromium tree. Comparing this block between two builds, next to
+# the "sccache statistics" block, shows whether a toolchain change coincides with a drop in hits (docs/BUILD_CACHE.md).
+# Informational only: every probe is guarded, a missing item prints "not found" and never fails the build.
+function Write-CacheKeyInputs([string]$Src, [string]$Work) {
+  function Probe([string]$Label, [scriptblock]$Body) {
+    $v = try { & $Body } catch { $null }
+    $text = if ($v) { (@($v) | ForEach-Object { "$_".Trim() } | Where-Object { $_ }) -join "; " } else { "" }
+    Write-Host ("  {0}: {1}" -f $Label, $(if ($text) { $text } else { "not found" }))
+  }
+  Write-Step "compile cache key inputs"
+  $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+  $vs = if (Test-Path $vswhere) { & $vswhere -latest -products * -prerelease -property installationPath } else { $null }
+  Probe "Visual Studio" { & $vswhere -latest -products * -prerelease -property catalog_productDisplayVersion }
+  Probe "MSVC toolsets" { Get-ChildItem "$vs\VC\Tools\MSVC" -Directory | ForEach-Object Name }
+  Probe "default MSVC toolset" { Get-Content "$vs\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt" }
+  Probe "Windows SDK (registry)" { (Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\Windows\v10.0").ProductVersion }
+  Probe "Windows SDK include dirs" { Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | ForEach-Object Name }
+  Probe "clang-cl" { (& "$Src\third_party\llvm-build\Release+Asserts\bin\clang-cl.exe" --version 2>&1) | Select-Object -First 2 }
+  Probe "work dir" { $Work }
+}
+
 function Write-GitHubOutput([string]$Name, [string]$Value) {
   if ($env:GITHUB_OUTPUT) { Add-Content -Path $env:GITHUB_OUTPUT -Value "$Name=$Value" }
   Write-Host "output: $Name=$Value"

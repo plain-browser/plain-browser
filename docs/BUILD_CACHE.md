@@ -122,6 +122,16 @@ Why the cache missed in the second bump is **not known**. Candidates:
 Upstream's `downloads.ini`, `flags.windows.gn` and `build.py` were identical between the two tags, and both logs show
 Visual Studio 17.14.45.
 
+Since the build after 2026-12-12 every build stage that uses the cache prints a block `compile cache key inputs`
+(`Write-CacheKeyInputs` in `scripts/ci/common.ps1`, called from `scripts/ci/build-stage.ps1`): Visual Studio version, the
+MSVC toolsets and the default one, the Windows SDK version and its include directories, the tree's `clang-cl --version`
+and the work directory. Compare that block between two release builds, next to `sccache statistics`, to see whether a
+toolchain change coincides with a drop in hits. The block is informational: a missing item prints `not found` and the
+build goes on. The MSVC toolset is deliberately not pinned, because that changes the shipped binary.
+
+Also for the maintainer: check in Cloudflare whether the bucket `plainbrowser-sccache` has an object lifecycle or expiry
+rule. If entries expire after about a week, that alone explains the second bump.
+
 ## Next steps
 1. Move the shields and adblock strings out of `generated_resources.grd` into a grd under `//plainbrowser`.
 2. On the VM: install sccache (pinned release, checksum in `scripts/install-tools.ps1`), add

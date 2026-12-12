@@ -42,6 +42,7 @@ if ($useCache) {
   & sccache --start-server
   $mode = if ($env:SCCACHE_S3_RW_MODE) { $env:SCCACHE_S3_RW_MODE } else { "READ_WRITE" }
   Write-Host "compile cache: sccache, bucket $env:SCCACHE_BUCKET, $mode"
+  Write-CacheKeyInputs "$ucw\build\src" $Work
 } else {
   Write-Host "compile cache: off"
 }
