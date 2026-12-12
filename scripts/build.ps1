@@ -77,7 +77,7 @@ try {
   # gn bootstrap looks for ninja via %NINJA% or PATH; use the copy shipped in the Chromium tree.
   $env:NINJA = "$ucw\build\src\third_party\ninja\ninja.exe"
   # --ci makes build.py resumable: finished steps (clone, patches, gn, bindgen) are skipped on re-run.
-  # Its ninja step stops after 3.5 h with exit code 124; we simply resume. On success it runs package.py.
+  # Its ninja step stops after 4.5 h (3.5 h before 159) with exit code 124; we simply resume. On success it runs package.py.
   $b = @("build.py","--ci"); if ($Jobs -gt 0) { $b += @("-j",$Jobs) }
   function Invoke-BuildPy {
     for ($pass = 1; $pass -le 30; $pass++) {

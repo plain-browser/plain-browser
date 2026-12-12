@@ -15,7 +15,9 @@ One job cannot build Chromium. ungoogled-chromium-windows solves this in its own
 next job downloads it and runs `build.py --ci` again, which skips every finished setup step and resumes ninja
 (ninja only rebuilds what is missing). We reuse that mechanism unchanged at the tag pinned in `versions.toml` (first
 checked at 156.0.8078.47-1.1, where `build.py` has `--ci`, the 3.5 h timeout and exit code 124) and only add our layer
-around it.
+around it. Since 159.0.8154.58-1.1 upstream's `build.py` stops ninja after 4.5 h; with our restore and save of the tree
+that no longer fits the 6-hour job limit (build-4 of run 48708413123 timed out while saving), so
+`scripts/ci/build-stage.ps1` sets the slice in `build.py` back to 3.5 h before each pass and fails if the call changes.
 
 ## The jobs
 

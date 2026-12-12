@@ -1,6 +1,7 @@
 <# One build stage of the GitHub Actions build: a single `build.py --ci` pass on the prepared tree.
    With --ci build.py skips every finished setup step, writes args.gn and runs gn gen and bindgen on the first pass,
-   and then runs ninja for at most 3.5 hours. It exits 124 when that time slice ends (the tree is then handed to
+   and then runs ninja for at most 3.5 hours (capped below; upstream's own value is 4.5 h since 159). It exits 124
+   when that time slice ends (the tree is then handed to
    the next job through an artifact) and 0 when chrome, chromedriver and mini_installer are built (it then also runs
    upstream's package.py; our packaging follows in scripts\ci\package.ps1). Same mechanism and exit code as
    ungoogled-chromium-windows' own .github/actions/stage.
@@ -47,6 +48,19 @@ if ($useCache) {
 Set-Content $flags -Value $flagText -NoNewline
 
 # The Python modules build.py imports come from install-tools.ps1, which every stage runs first.
+
+# Time slice: upstream's build.py stops ninja after a fixed time (3.5 h up to 158, 4.5 h since 159.0.8154.58-1.1).
+# Our stage also restores the tree (about 45 min) and saves it (15 min and more as the tree grows) within the 6-hour job
+# limit, so 4.5 h left too little: build-4 of run 48708413123 hit the limit while saving its tree. Cap the slice at
+# 3.5 h, the value the stage timings in docs/CI.md were measured with. Fail loudly if build.py no longer has the call.
+$sliceHours = 3.5
+$buildPy = "$ucw\build.py"
+$buildText = Get-Content $buildPy -Raw
+$slicePattern = '(_run_build_process_timeout\(\*ninja_commandline, timeout=)[0-9.]+(\*60\*60\))'
+if ($buildText -notmatch $slicePattern) { throw "build.py: ninja time slice call not found; check upstream's build.py and docs/CI.md" }
+$buildText = $buildText -replace $slicePattern, "`${1}$sliceHours`${2}"
+Set-Content $buildPy -Value $buildText -NoNewline
+Write-Host "ninja time slice: $sliceHours h"
 
 Push-Location $ucw
 try {
