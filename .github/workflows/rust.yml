@@ -11,7 +11,7 @@ jobs:
           persist-credentials: false
       # The v1 tag with `toolchain: stable` instead of the action's `stable` branch: that branch is rewritten on every
       # Rust release, so a pin to one of its commits ends up on no branch (zizmor: impostor-commit).
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
       - run: cargo test --locked --manifest-path src/plainbrowser/adblock/rs/Cargo.toml
