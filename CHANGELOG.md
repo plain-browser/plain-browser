@@ -5,6 +5,20 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.9-beta.2] - 2026-12-18 [Chromium 159.0.8154.107, ungoogled-chromium-windows 159.0.8154.107-1.1]
+
+### Changed
+- Package version 0.2.9.0 (unchanged).
+- 0.2.9-beta.1 was tagged but its build stopped in `prepare` and produced nothing (see Fixed), so this version is the
+  same content with that fixed.
+
+### Fixed
+- Build: `scripts/ci/prepare-tree.ps1` still ran `lastchange.py --minibranch-out` after `clone.py`. Chromium
+  159.0.8154.107 removed that option together with the `minibranch` DEPS hook (upstream's `build.py` no longer runs
+  it either), so `prepare` stopped with "Unexpected arguments". The step is gone.
+- Website API worker: `semver` (a development dependency through wrangler) updated from 7.8.5 to 7.8.6
+  (GHSA-rfgr-cjwv-66j6).
+
 ## [0.2.9-beta.1] - 2026-12-18 [Chromium 159.0.8154.107, ungoogled-chromium-windows 159.0.8154.107-1.1]
 
 ### Changed

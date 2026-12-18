@@ -51,9 +51,9 @@ try {
   Write-Step "Chromium sources (ungoogled-chromium clone.py)"
   Run python "ungoogled-chromium\utils\clone.py" -o "build\src" -p win64
   Write-Probe $src "after clone"
-  # Chromium 157: the 'minibranch' DEPS hook writes build\util\MINIBRANCH, which ninja needs; clone.py does not run it,
-  # upstream's build.py does it right after clone.py.
-  Run python "$src\build\util\lastchange.py" --minibranch-out "$src\build\util\MINIBRANCH"
+  # Chromium 157 to 159.0.8154.58 needed build\util\MINIBRANCH (the 'minibranch' DEPS hook, run here after clone.py as
+  # upstream's build.py did). 159.0.8154.107 removed the hook and lastchange.py's --minibranch-out, and upstream's
+  # build.py at 159.0.8154.107-1.1 no longer runs it, so neither do we.
 
   Write-Step "Plain Browser layer: prepare.py"
   Run python -I "$repo\scripts\prepare.py" $ucw $src
