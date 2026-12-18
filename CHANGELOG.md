@@ -5,6 +5,17 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.9-beta.1] - 2026-12-18 [Chromium 159.0.8154.107, ungoogled-chromium-windows 159.0.8154.107-1.1]
+
+### Changed
+- Chromium base updated from 159.0.8154.58 to 159.0.8154.107 (upstream update, built and submitted to the
+  Microsoft Store by the automated release pipeline).
+- Package version 0.2.9.0.
+- `patches/upstream-revert.hunks`: ungoogled-chromium-windows' `windows-fix-building-without-safebrowsing.patch` now
+  removes the ScreenAI sandbox parameter block instead of two `case kScreenAI:` labels and no longer touches
+  `ping_manager.cc`; the patch stays dropped as a whole (except `signin_util_win.cc`), so the file stays as in
+  Chromium. Our patches regenerated against the new tag (line offsets only).
+
 ## [0.2.8-beta.4] - 2026-12-11 [Chromium 159.0.8154.58, ungoogled-chromium-windows 159.0.8154.58-1.1]
 
 ### Changed

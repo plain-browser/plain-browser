@@ -53,7 +53,7 @@ fetches, so it stays empty. Verified upstream by chrome/browser/chrome_global_pr
  }  // namespace universal_optout::prefs
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3692,8 +3692,9 @@
+@@ -3708,8 +3708,9 @@
      },
      {
        // Gates the navigator.globalPrivacyControl JavaScript API.

@@ -21,7 +21,7 @@ src/plainbrowser/hooks and never changes this patch.
  
  #include <algorithm>
  #include <iterator>
-@@ -3170,6 +3174,9 @@
+@@ -3172,6 +3176,9 @@
  #endif
  
    if (process_type == switches::kRendererProcess) {
@@ -31,7 +31,7 @@ src/plainbrowser/hooks and never changes this patch.
      content::RenderProcessHost* process =
          content::RenderProcessHost::FromID(child_process_id);
      if (process) {
-@@ -5815,6 +5822,8 @@
+@@ -5817,6 +5824,8 @@
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
@@ -40,7 +40,7 @@ src/plainbrowser/hooks and never changes this patch.
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
-@@ -7159,6 +7168,10 @@
+@@ -7168,6 +7177,10 @@
  
  bool ChromeContentBrowserClient::WillInterceptWebSocket(
      content::RenderFrameHost* frame) {
@@ -51,7 +51,7 @@ src/plainbrowser/hooks and never changes this patch.
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    if (!frame) {
      return false;
-@@ -7201,6 +7214,9 @@
+@@ -7210,6 +7223,9 @@
      mojo::PendingRemote<network::mojom::WebSocketHandshakeClient>
          handshake_client,
      content::ContentBrowserClient::WebSocketOptions options) {
@@ -61,7 +61,7 @@ src/plainbrowser/hooks and never changes this patch.
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    // TODO(crbug.com/40195467): Request w/o a frame also should be proxied.
    if (!frame) {
-@@ -7211,10 +7227,18 @@
+@@ -7220,10 +7236,18 @@
            frame->GetBrowserContext());
  
    CHECK(web_request_api, base::NotFatalUntil::M163);

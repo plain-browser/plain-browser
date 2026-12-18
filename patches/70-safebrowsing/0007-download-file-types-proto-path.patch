@@ -10,7 +10,7 @@ patch keeps the dependency and only corrects its path. Drop it once ungoogled up
 ---
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
-@@ -1056,7 +1056,7 @@ source_set("extensions") {
+@@ -1056,7 +1056,7 @@
        "//components/resources",
        "//components/safe_browsing:buildflags",
        "//components/safe_browsing/content/browser/web_ui",

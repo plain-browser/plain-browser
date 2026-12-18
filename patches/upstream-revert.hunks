@@ -126,9 +126,8 @@ uc:extra/ungoogled-chromium/remove-uneeded-ui.patch
   chrome/browser/resources/settings/privacy_page/security/security_page.html.ts 1
 ucw:ungoogled-chromium/windows/windows-fix-building-without-safebrowsing.patch
   chrome/app/BUILD.gn 1
-  chrome/browser/chrome_content_browser_client.cc 2
+  chrome/browser/chrome_content_browser_client.cc 1
   chrome/browser/safe_browsing/BUILD.gn 1
   chrome/browser/safe_browsing/safe_browsing_dummy.cc 1
   chrome/browser/ui/views/page_info/BUILD.gn 1
   components/safe_browsing/buildflags.gni 1
-  components/safe_browsing/core/browser/ping_manager/ping_manager.cc 1
