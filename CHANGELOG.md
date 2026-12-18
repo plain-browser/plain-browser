@@ -5,6 +5,13 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+## [0.2.10-beta.1] - 2026-12-18 [Chromium 159.0.8154.112, ungoogled-chromium-windows 159.0.8154.112-1.1]
+
+### Changed
+- Chromium base updated from 159.0.8154.107 to 159.0.8154.112 (upstream update, built and submitted to the
+  Microsoft Store by the automated release pipeline).
+- Package version 0.2.10.0.
+
 ## [0.2.9-beta.2] - 2026-12-18 [Chromium 159.0.8154.107, ungoogled-chromium-windows 159.0.8154.107-1.1]
 
 ### Changed
