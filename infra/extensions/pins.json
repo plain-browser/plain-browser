@@ -1,8 +1,8 @@
 {
   "ublock": {
-    "tag": "1.77.4",
-    "version": "1.77.4",
-    "sha256": "fe5c6ed9c6edfaf0dce1cff875b2629f647be40b8ac571c1a5f8fece8d22e5c4",
+    "tag": "1.78.0",
+    "version": "1.78.0",
+    "sha256": "7f2eed1dd9ad6e8d50b7dedfd483c476afa4ae7284cf1dac00472f6460eeb50e",
     "permissions": [
       "<all_urls>",
       "alarms",
