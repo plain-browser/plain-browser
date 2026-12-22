@@ -229,7 +229,7 @@ adresu i historia nigdy nie widzą tych parametrów. Serwer też nie.
 `example.org`. Log lokalnego serwera: brak wejścia na `/l.php`.
 
 **[OFF]**
-I przekierowania. Facebook, Google, Outlook Safe Links, Bing, LinkedIn, Reddit. Link przez ich serwer, który
+I przekierowania. Facebook, Google, Bing, LinkedIn, Reddit. Link przez ich serwer, który
 zapisuje kliknięcie i dopiero odsyła dalej. Jeśli cel jest w adresie, przeglądarka idzie prosto do niego.
 Serwer przekierowujący nigdy nie dowiaduje się o kliknięciu. Tylko wtedy, gdy cel jest w adresie: bit.ly
 decyduje po stronie serwera, tego nie da się ominąć.

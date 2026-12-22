@@ -28,7 +28,7 @@ enum class Encoding {
 };
 
 struct Rule {
-  // The redirector's host; subdomains match too (eur01.safelinks....).
+  // The redirector's host; subdomains match too (www.google.com).
   std::string_view host;
   // Path the URL's path must equal, or start with when it ends in '/'.
   std::string_view path;

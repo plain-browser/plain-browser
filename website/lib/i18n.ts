@@ -95,7 +95,7 @@ const en: Dict = {
       {
         title: "Tracking cleanup and a per-site switch",
         body:
-          "Tracking parameters (utm_, fbclid, gclid and others) are stripped from links, tracking redirectors such as l.facebook.com or Outlook Safe Links are skipped, and canvas, audio and WebGL fingerprinting is blunted, with a built-in exception list for banks. One toolbar button turns all of it, and the blocker, off for a site that breaks.",
+          "Tracking parameters (utm_, fbclid, gclid and others) are stripped from links, tracking redirectors such as l.facebook.com or google.com/url are skipped, and canvas, audio and WebGL fingerprinting is blunted, with a built-in exception list for banks. One toolbar button turns all of it, and the blocker, off for a site that breaks.",
       },
       {
         title: "Open source, small patch set",
@@ -277,7 +277,7 @@ const pl: Dict = {
       {
         title: "Czyszczenie śledzenia i przełącznik per strona",
         body:
-          "Parametry śledzące (utm_, fbclid, gclid i inne) są usuwane z linków, przekierowania śledzące, takie jak l.facebook.com czy Outlook Safe Links, są pomijane, a fingerprinting przez canvas, audio i WebGL jest osłabiany, z wbudowaną listą wyjątków dla banków. Jeden przycisk na pasku wyłącza to wszystko, razem z blokerem, na stronie, która przestała działać.",
+          "Parametry śledzące (utm_, fbclid, gclid i inne) są usuwane z linków, przekierowania śledzące, takie jak l.facebook.com czy google.com/url, są pomijane, a fingerprinting przez canvas, audio i WebGL jest osłabiany, z wbudowaną listą wyjątków dla banków. Jeden przycisk na pasku wyłącza to wszystko, razem z blokerem, na stronie, która przestała działać.",
       },
       {
         title: "Otwarty kod, mały zestaw łatek",

@@ -21,6 +21,10 @@ namespace {
 // Redirectors whose only job is to record the click before sending the user
 // on. Keep to services where the target is in the URL itself; a redirector
 // that decides the target server side (t.co, bit.ly) cannot be skipped.
+// Not here on purpose: redirectors that protect the user by checking the
+// target when the link is clicked. Outlook Safe Links
+// (safelinks.protection.outlook.com) blocks links found to be malicious after
+// the mail arrived, and steamcommunity.com/linkfilter/ warns about them.
 // Own list, MPL-2.0; docs/ADBLOCK.md, "Debouncing".
 constexpr Rule kRules[] = {
     // Google search results and Gmail links (google.com also covers www.).
@@ -42,17 +46,14 @@ constexpr Rule kRules[] = {
     {"lm.facebook.com", "/l.php", "u"},
     {"l.messenger.com", "/l.php", "u"},
     {"l.instagram.com", "/", "u"},
-    // Microsoft: Outlook Safe Links (eur01.safelinks..., nam12.safelinks...)
-    // and Bing results ("a1" + base64url of the target).
-    {"safelinks.protection.outlook.com", "/", "url"},
+    // Bing results ("a1" + base64url of the target).
     {"www.bing.com", "/ck/a", "u", Encoding::kBase64Url, "a1"},
-    // LinkedIn, Reddit, Tumblr, VK, Steam, Slack, SoundCloud.
+    // LinkedIn, Reddit, Tumblr, VK, Slack, SoundCloud.
     {"www.linkedin.com", "/safety/go", "url"},
     {"out.reddit.com", "/", "url"},
     {"t.umblr.com", "/redirect", "z"},
     {"vk.com", "/away.php", "to"},
     {"away.vk.com", "/away.php", "to"},
-    {"steamcommunity.com", "/linkfilter/", "u|url"},
     {"slack-redir.net", "/link", "url"},
     {"exit.sc", "/", "url"},
     // Affiliate networks: the target shop is in the link.

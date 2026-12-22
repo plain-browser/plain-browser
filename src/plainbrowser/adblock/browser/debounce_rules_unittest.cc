@@ -33,20 +33,27 @@ TEST(DebounceRulesTest, KnownRedirectorsGoToTheTarget) {
   EXPECT_EQ(GURL("https://example.com/"),
             Target("https://www.youtube.com/redirect?event=video_description"
                    "&q=https%3A%2F%2Fexample.com%2F&v=abc"));
-  EXPECT_EQ(GURL("https://example.com/"),
-            Target("https://steamcommunity.com/linkfilter/"
-                   "?u=https%3A%2F%2Fexample.com%2F"));
   EXPECT_EQ(GURL("http://example.com/"),
             Target("https://vk.com/away.php?to=http%3A%2F%2Fexample.com%2F"));
 }
 
 TEST(DebounceRulesTest, SubdomainsOfARuleHostMatch) {
   EXPECT_EQ(GURL("https://example.com/"),
-            Target("https://eur01.safelinks.protection.outlook.com/"
-                   "?url=https%3A%2F%2Fexample.com%2F&data=05%7C01"));
+            Target("https://m.vk.com/away.php?to=https%3A%2F%2Fexample.com%2F"));
   // A host that only ends with the same letters does not.
   EXPECT_EQ(std::nullopt,
             Target("https://evilgoogle.com/url?q=https://example.com/"));
+}
+
+// These check the target when the link is clicked: skipping them would take
+// that protection away.
+TEST(DebounceRulesTest, ProtectiveRedirectorsAreNotSkipped) {
+  EXPECT_EQ(std::nullopt,
+            Target("https://eur01.safelinks.protection.outlook.com/"
+                   "?url=https%3A%2F%2Fexample.com%2F&data=05%7C01"));
+  EXPECT_EQ(std::nullopt,
+            Target("https://steamcommunity.com/linkfilter/"
+                   "?u=https%3A%2F%2Fexample.com%2F"));
 }
 
 TEST(DebounceRulesTest, Base64Targets) {
@@ -70,7 +77,7 @@ TEST(DebounceRulesTest, OnlyTheRulePath) {
             Target("https://l.facebook.com/l.phpx?u=https://example.com/"));
   // A rule path ending in '/' is a prefix.
   EXPECT_EQ(GURL("https://example.com/"),
-            Target("https://steamcommunity.com/linkfilter/x"
+            Target("https://out.reddit.com/t3_abc"
                    "?url=https://example.com/"));
 }
 

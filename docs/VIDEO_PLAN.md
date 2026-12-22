@@ -187,7 +187,7 @@ Punkty:
   utrzymuje patche odwracające. To stały koszt rebase'u, nie jednorazowa flaga. Test z realnym rozszerzeniem
   (`docs/MV2.md`).
 - **Stripping parametrów**: throttle nawigacji + lista `$removeparam` (`utm_*`, `fbclid`, `gclid`).
-- **Omijanie redirectorów**: `l.facebook.com/l.php?u=`, `google.com/url?q=`, Outlook Safe Links, prosto do celu.
+- **Omijanie redirectorów**: `l.facebook.com/l.php?u=`, `google.com/url?q=`, prosto do celu.
 - **Fingerprint**: canvas, audio, WebGL, `hardwareConcurrency`, `deviceMemory`. Pierwsza wersja jako skrypt
   w świecie strony, bez patchy w Blink. Lista zgodności dla bankowości.
 - **Safe Browsing**: jedyna usługa Google, z którą przeglądarka rozmawia, i to przez nasze proxy
