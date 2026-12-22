@@ -9,6 +9,9 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 - Patch check (`scripts/check-patches.py`): for a tag other than the pinned one, the report (and so the pipeline's
   `Upstream update` issue) shows the diff of upstream's `build.py`, `flags.windows.gn` and
   `.github/actions/prepare/action.yml` since the pinned tag, the files our CI scripts mirror.
+- CI (`checks.yml`): every push dry-runs the automatic version bump (`scripts/ci/bump-release_test.py`) on a copy of
+  the tree, so an edit that moves a place `bump-release.py` rewrites fails there instead of stopping the next upstream
+  update.
 
 ## [0.2.11-beta.1] - 2026-12-22 [Chromium 159.0.8154.112, ungoogled-chromium-windows 159.0.8154.112-1.1]
 

@@ -126,7 +126,11 @@ and afterwards the file and their `Cargo.lock` entries are restored. A new confl
   `infra/filter-lists`, `infra/safebrowsing-proxy` and `infra/extensions`) and a syntax check of the scripts: every
   tracked `*.ps1` is parsed with the PowerShell parser and the Python scripts under `scripts/` and `infra/` go through
   `python3 -m py_compile`. The PowerShell step exists because a parse error in `scripts/ci/prepare-tree.ps1` once
-  reached a release tag and stopped the build in `prepare` (#16).
+  reached a release tag and stopped the build in `prepare` (#16). `scripts/ci/bump-release_test.py` runs
+  `bump-release.py` on a temporary copy of the files it edits (versions.toml, version.h, README, website, PRIVACY,
+  CHANGELOG): the script finds its places by pattern, and an edit that moves one (a line added above the version in
+  `docs/PRIVACY.md`, a changed `## [Unreleased]` heading) would otherwise surface only when a new upstream tag arrives,
+  as a failed bump that stops the automatic update until a person fixes it.
 - `codeql.yml`: CodeQL for `actions`, `python` and `javascript-typescript` (not C++/Rust or the Chromium tree).
 - `dependency-review.yml`: a pull request that brings in a dependency with a high-severity advisory fails.
 - `scorecard.yml`: OpenSSF Scorecard, weekly and on pushes to `main`.
