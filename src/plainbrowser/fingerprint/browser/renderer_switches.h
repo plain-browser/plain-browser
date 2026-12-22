@@ -9,8 +9,9 @@ class CommandLine;
 namespace plainbrowser::fingerprint {
 
 // Called from ChromeContentBrowserClient::AppendExtraCommandLineSwitches for
-// renderer processes (patches/80-fingerprint). Passes the session key (one
-// random value per browser run, the same for every renderer), forwards the
+// renderer processes (patches/80-fingerprint). Passes the session key of
+// the process's BrowserContext (session_key.h: one random value per profile and
+// browser run, another for each private session), forwards the
 // browser's --fingerprint-exceptions switch, and passes the per-site exception
 // list of the profile the process belongs to (`child_process_id` is the
 // renderer's RenderProcessHost id) as --plainbrowser-shields-exceptions: the

@@ -16,10 +16,12 @@ deterministic noise:
 | Web Audio (`getChannelData`, `copyFromChannel`, `AnalyserNode.get*Data`) | values scaled by a per-site factor in [0.99, 1) |
 | `navigator.hardwareConcurrency`, `navigator.deviceMemory` | rounded down to 2, 4 or 8 |
 
-The seed is `FastHash(session_key + "|" + top-level site)`. The browser process draws the 128-bit session key once
-per run and passes it to every renderer on the command line (`--plainbrowser-fingerprint-session-key`,
-`fingerprint/browser/renderer_switches.cc`), so one site sees the same values in every tab for the whole session, two sites see
-different values, and a restart changes everything. The site is the eTLD+1 of the top-level frame, so an embedded
+The seed is `FastHash(session_key + "|" + top-level site)`. The browser process draws a 128-bit session key for
+each profile once per run, and another for each private session (`fingerprint/browser/session_key.cc`, kept with the
+`BrowserContext`), and passes it to that profile's renderers on the command line
+(`--plainbrowser-fingerprint-session-key`, `fingerprint/browser/renderer_switches.cc`). One site sees the same values in
+every tab of a profile for the whole session; two sites, two profiles, or a normal and a private window see different
+values, and a restart (or closing the last private window) changes them. The site is the eTLD+1 of the top-level frame, so an embedded
 tracker frame sees the noise of the page it is on, not its own.
 
 Wrappers report `[native code]` from `Function.prototype.toString` and keep the original `name` and `length`.

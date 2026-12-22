@@ -13,6 +13,15 @@ source_set("common") {
   deps = [ "//base" ]
 }
 
+# No //content: unit tests link it alone.
+source_set("session_key") {
+  sources = [
+    "browser/session_key.cc",
+    "browser/session_key.h",
+  ]
+  deps = [ "//base" ]
+}
+
 source_set("browser") {
   sources = [
     "browser/renderer_switches.cc",
@@ -20,6 +29,7 @@ source_set("browser") {
   ]
   deps = [
     ":common",
+    ":session_key",
     "//base",
     "//components/prefs",
     "//components/user_prefs",
@@ -87,6 +97,7 @@ source_set("renderer") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "browser/session_key_unittest.cc",
     "common/features_unittest.cc",
     "renderer/fingerprint_exceptions_unittest.cc",
     "renderer/fingerprint_script_unittest.cc",
@@ -95,6 +106,7 @@ source_set("unit_tests") {
     ":common",
     ":exceptions",
     ":script",
+    ":session_key",
     "//base",
     "//base/test:test_support",
     "//testing/gtest",

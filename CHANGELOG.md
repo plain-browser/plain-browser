@@ -5,6 +5,18 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+### Changed
+- Links through Outlook Safe Links and Steam's link filter are no longer skipped: both check the target when the link is
+  clicked, so going around them removed a protection. The other redirectors are skipped as before.
+- Fingerprint protection: every profile and every private session has its own random key. Until now one key served the
+  whole browser, so a site could link a private window, or another profile, to the normal one by the same noise.
+- Recommended extensions: a new upstream release is published only once it is at least 3 days old (checked on Mondays and
+  Thursdays), and a change of `content_security_policy` or `externally_connectable` is held for a person.
+
+### Fixed
+- Release pipeline: builds it starts use the `release` profile. It had dispatched the development profile `alpha`
+  (`is_official_build=false`), which 0.2.7-beta.1 and 0.2.10-beta.1 were built with.
+
 ## [0.2.10-beta.1] - 2026-12-18 [Chromium 159.0.8154.112, ungoogled-chromium-windows 159.0.8154.112-1.1]
 
 ### Changed
