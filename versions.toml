@@ -7,4 +7,4 @@ ungoogled_chromium_windows_commit = "605b889833622c8886334b148c7719ddaef1b856"
 [product]
 product_name = "Plain Browser"
 identifier = "plainbrowser"   # GN //plainbrowser, C++ namespace, mojom module, crate names
-version = "0.2.10-beta.1"
+version = "0.2.11-beta.1"
