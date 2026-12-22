@@ -154,7 +154,8 @@ and afterwards the file and their `Cargo.lock` entries are restored. A new confl
   CFG is on in every profile (`win_enable_cfg_guards = !is_debug`). No LTO: links fit in 16 GB and `-j 4` works.
   If the first run fails to compile only here, fall back to `alpha` with the `profile` input and find the
   official-only error.
-- **alpha**: the same with `is_official_build=false`. This is what the Store received up to 0.2.0-beta.7 and what the
+- **alpha**: the same with `is_official_build=false`. This is what the Store received up to 0.2.0-beta.7, and again
+  for 0.2.7-beta.1 and 0.2.10-beta.1 (the pipeline dispatched it by mistake until 2026-12-22), and what the
   VM builds for development; not for releases.
 - **official**: upstream's flags unchanged (`is_official_build=true`, `chrome_pgo_phase=2`, ThinLTO), `-j 2` like
   upstream. Upstream needs up to 16 stages of 3.5 h for it; `build-windows.yml` has 10, so expect `complete` to fail
@@ -233,7 +234,8 @@ variable `PIPELINE_ENABLED=false`; `DRY_RUN=1 python3 scripts/ci/pipeline.py` pr
    moved after it was pinned is not built) and raises the product version by one patch
    level (`0.1.5-alpha.1` -> `0.1.6-alpha.1`; the Store package version is `major.minor.patch.0` and must grow with every
    submission), the files go to `main` as one commit made through the GitHub API (that commit is signed by GitHub, which
-   the `protect-main` ruleset requires), the tag `vX.Y.Z-alpha.1` is created and `build-windows` is dispatched on it.
+   the `protect-main` ruleset requires), the tag `vX.Y.Z-alpha.1` is created and `build-windows` is dispatched on it
+   with the `release` profile (`PROFILE` in `pipeline.py`; every build the pipeline starts uses it).
    A pass that dies between the commit and the tag is finished by the next one (the pipeline's own bump commit
    without its tag is tagged and built); the commit is refused when `main` moved after the pass checked it out.
    A bump that fails (a file no longer names the version where `bump-release.py` looks for it) is reported in the

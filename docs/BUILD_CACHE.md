@@ -115,6 +115,9 @@ Per-stage overhead in the 40-hour run (stage 3, **measured**): artifact download
 upload 3 min, tool install 2.5 min; `tree.zip` 12.6 to 14.7 GB.
 
 Why the cache missed in the second bump is **not known**. Candidates:
+- **the build profile** (found 2026-12-22, the likeliest): v0.2.6-beta.2 was built with `release`, v0.2.7-beta.1 with
+  `alpha`, because the pipeline dispatched that profile. `is_official_build` changes compiler flags and defines, which
+  are part of the cache key. The pipeline uses `release` now; the next two pipeline builds will show whether this was it;
 - a runner image change in the MSVC or Windows SDK headers (the image moved from 20261116.370.1 to 20261129.381.1);
 - an expiry rule on the R2 bucket (the entries were 8 to 13 days old);
 - a global flag or header change in Chromium.

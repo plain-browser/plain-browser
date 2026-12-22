@@ -28,6 +28,8 @@ UPSTREAM = "ungoogled-software/ungoogled-chromium-windows"
 DRY = os.environ.get("DRY_RUN") == "1"
 BUILD, SIGN, STORE = "build-windows.yml", "sign-release.yml", "store-submit.yml"
 E2E = "e2e-windows.yml"
+# What users get: the official-build profile (docs/CI.md, "Profiles"). `alpha` is for development builds only.
+PROFILE = "release"
 # store-submit runs before this moment ended at CommitStarted and counted as done although Partner Center then
 # answered CommitFailed; from here on the job waits for the verdict, so only later runs say anything.
 STORE_VERDICT_SINCE = "2026-11-04T06:41:00Z"
@@ -254,7 +256,7 @@ def finish_interrupted_bump():
     oid = last[0]["sha"]
     log(f"bump commit {oid} for {tag} has no tag: finishing the interrupted pass")
     act(f"tag {tag} at {oid}", lambda: sh("gh", "api", f"repos/{REPO}/git/refs", "-f", f"ref=refs/tags/{tag}", "-f", f"sha={oid}"))
-    dispatch(BUILD, tag, profile="alpha")
+    dispatch(BUILD, tag, profile=PROFILE)
     return True
 
 
@@ -311,7 +313,7 @@ def step_upstream():
                  ["auto-release"])
     oid = act(f"commit {changed} to main", lambda: signed_commit("main", bump_message(latest, version), changed))
     act(f"tag {tag} at {oid}", lambda: sh("gh", "api", f"repos/{REPO}/git/refs", "-f", f"ref=refs/tags/{tag}", "-f", f"sha={oid}"))
-    dispatch(BUILD, tag, profile="alpha")
+    dispatch(BUILD, tag, profile=PROFILE)
 
 
 # ---- 2. build and 3. release ------------------------------------------------------------------------------------
@@ -320,7 +322,7 @@ def step_release(tag):
     log(f"release pipeline for {tag}")
     runs = runs_of(BUILD, branch=tag)
     if not runs:
-        dispatch(BUILD, tag, profile="alpha")
+        dispatch(BUILD, tag, profile=PROFILE)
         return
     last = runs[0]
     if last["status"] != "completed":
@@ -346,7 +348,7 @@ def handle_failed_build(tag, run):
             r = sh("gh", "run", "rerun", str(run["id"]), "--repo", REPO, "--failed", check=False)
             if r.returncode != 0:  # e.g. the stage trees expired: nothing to resume from, build again
                 log("rerun refused (" + r.stderr.strip()[:200] + "): starting a fresh build")
-                sh("gh", "workflow", "run", BUILD, "--repo", REPO, "--ref", tag, "-f", "profile=alpha")
+                sh("gh", "workflow", "run", BUILD, "--repo", REPO, "--ref", tag, "-f", f"profile={PROFILE}")
         act(f"rerun failed jobs of run {run['id']} ({kind}, attempt {attempt})", rerun)
         return
     ensure_issue(f"Build failed: {tag}",
