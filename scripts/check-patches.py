@@ -24,15 +24,24 @@ unless --regenerate rewrites it: a guessed place compiles and is wrong. patches/
 for every "hunks:" entry of upstream-revert.list, the files whose hunks are dropped and how many; when the
 upstream patch changes so that a different set is dropped (a hunk split, a file renamed), that is reported
 as a failure too, so a human checks the regex before the build starts.
+When TAG differs from the tag pinned in versions.toml, the report also shows the diff of upstream's build.py,
+flags.windows.gn and .github/actions/prepare/action.yml between the two tags (our CI scripts mirror them; see
+UPSTREAM_BUILD_FILES). That section is informational and never changes the exit code.
 Exit code 1 when any of our patches fails, 2 on a setup error (network, bad tag).
 """
-import argparse, base64, json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
+import argparse, base64, difflib, json, os, re, shutil, subprocess, sys, tempfile, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 UCW_REPO = "ungoogled-software/ungoogled-chromium-windows"
 UC_REPO = "ungoogled-software/ungoogled-chromium"
+# Upstream files that our CI scripts mirror or edit; a change in them can break the build without touching a patch.
+# build.py: scripts/ci/prepare-tree.ps1 (mirrors its setup steps) and scripts/ci/build-stage.ps1 (patches its ninja
+# time-slice call); flags.windows.gn: scripts/ci/prepare-tree.ps1 (edits it per profile);
+# .github/actions/prepare/action.yml: scripts/ci/install-tools.ps1 (Windows SDK version and installer URL).
+UPSTREAM_BUILD_FILES = ["build.py", "flags.windows.gn", ".github/actions/prepare/action.yml"]
+BUILD_FILES_MAX_DIFF_LINES = 120
 
 
 def http_get(url, binary=False):
@@ -85,6 +94,36 @@ def pinned_tag():
     if not m:
         raise SystemExit("versions.toml: ungoogled_chromium_windows not found")
     return m.group(1)
+
+
+def build_files_section(old_tag, new_tag, fetch):
+    """Markdown lines comparing UPSTREAM_BUILD_FILES between two tags; fetch(tag, path) returns text or None."""
+    body = []
+    for path in UPSTREAM_BUILD_FILES:
+        old, new = fetch(old_tag, path), fetch(new_tag, path)
+        if old is None or new is None:
+            if old is not None or new is not None:
+                body += ["", f"`{path}`: not present at {old_tag if old is None else new_tag}."]
+            continue
+        diff = [l.rstrip("\n") for l in difflib.unified_diff(
+            old.splitlines(keepends=True), new.splitlines(keepends=True),
+            f"{old_tag}/{path}", f"{new_tag}/{path}", n=3)]
+        if not diff:
+            continue
+        cut = len(diff) > BUILD_FILES_MAX_DIFF_LINES
+        body += ["", f"`{path}`:", "```diff", *diff[:BUILD_FILES_MAX_DIFF_LINES], "```"]
+        if cut:
+            body.append(f"(cut) {len(diff) - BUILD_FILES_MAX_DIFF_LINES} more diff lines.")
+    if not body:
+        return [f"Upstream build files ({', '.join(UPSTREAM_BUILD_FILES)}): unchanged since {old_tag}."]
+    return [f"### Upstream build files changed since {old_tag}", "",
+            "Our CI scripts mirror these files: build.py (scripts/ci/prepare-tree.ps1, scripts/ci/build-stage.ps1), "
+            "flags.windows.gn (scripts/ci/prepare-tree.ps1), .github/actions/prepare/action.yml "
+            "(scripts/ci/install-tools.ps1); check them against the changes below.", *body]
+
+
+def fetch_ucw_file(tag, path):
+    return http_get(f"https://raw.githubusercontent.com/{UCW_REPO}/{tag}/{path}")  # None when missing (404)
 
 
 def series(text):
@@ -324,6 +363,12 @@ def main():
         lines += ["", "Upstream patches touching the same files:", *[f"- {n}" for n in upstream_notes]]
     if hunks_problem:
         lines += ["", f"**upstream-revert.list:** {hunks_problem}"]
+    pinned = pinned_tag()
+    if tag != pinned:
+        try:
+            lines += ["", *build_files_section(pinned, tag, fetch_ucw_file)]
+        except (urllib.error.URLError, OSError) as e:
+            lines += ["", f"(Upstream build files could not be compared: {e})"]
     lines += ["", "Not simulated: domain substitution, pruning, scripts/apply-branding.py, scripts/post-gnrt-fixups.ps1."]
     if a.export:
         export_tree(src, our_files, Path(a.export), uc_raw)

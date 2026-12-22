@@ -5,6 +5,11 @@ Versions follow the product version in `versions.toml`; the Chromium base is giv
 
 ## [Unreleased]
 
+### Changed
+- Patch check (`scripts/check-patches.py`): for a tag other than the pinned one, the report (and so the pipeline's
+  `Upstream update` issue) shows the diff of upstream's `build.py`, `flags.windows.gn` and
+  `.github/actions/prepare/action.yml` since the pinned tag, the files our CI scripts mirror.
+
 ## [0.2.11-beta.1] - 2026-12-22 [Chromium 159.0.8154.112, ungoogled-chromium-windows 159.0.8154.112-1.1]
 
 ### Changed

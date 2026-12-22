@@ -243,7 +243,9 @@ variable `PIPELINE_ENABLED=false`; `DRY_RUN=1 python3 scripts/ci/pipeline.py` pr
    A patch that does not apply, applies with fuzz (context changed: `check-patches.py --regenerate`, then review),
    or an upstream patch whose dropped hunks no longer match `patches/upstream-revert.hunks`: issue
    `Upstream update: ...` with label `needs-human`; the build starts by itself in the first pass after the patches
-   are fixed.
+   are fixed. The report in that issue also shows how upstream's `build.py`, `flags.windows.gn` and
+   `.github/actions/prepare/action.yml` changed between the pinned and the new tag (`prepare-tree.ps1`,
+   `build-stage.ps1` and `install-tools.ps1` mirror them), or says they are unchanged.
 2. **Build.** The newest release tag has no build: dispatch one. A failed build: the logs of the failed jobs are
    classified. Runner and network problems (curl, shutdown signal, artifact transfer) are rerun with `gh run rerun --failed`
    (up to 4 times; finished stages are kept), unknown ones twice. Source problems (compile error, patch that does not
@@ -316,6 +318,9 @@ progress, not the content.
   within the hour and resumes the build after the fix.
 - If the Windows SDK pin in `build/vs_toolchain.py` changes with a new upstream tag, the SDK version and installer URL
   in `scripts/ci/install-tools.ps1` (take both from upstream's `.github/actions/prepare/action.yml` at that tag).
+  The same goes for changes to upstream's `build.py` and `flags.windows.gn`: `check-patches.py --tag <new tag>` (and the
+  `Upstream update` issue) shows the diff of these three files since the pinned tag; port what affects
+  `prepare-tree.ps1`, `build-stage.ps1` or `install-tools.ps1` by hand.
 
 ## Not verified yet
 
