@@ -134,7 +134,7 @@ Expected on a current build: `[WITH_UBO]` with `manifest_version 2`, `state ENAB
   the extension ID pinned (`set_expected_id`; a CRX signed by another key is refused) and off-store installation
   allowed as for a file dropped on chrome://extensions. The copy is an ordinary user-installed (`kInternal`)
   extension; Chromium's updater keeps it current through the `update_url` in its manifest.
-- **Repository**: `infra/extensions` (Cloudflare Worker + R2, weekly GitHub workflow `extensions.yml`). It repacks
+- **Repository**: `infra/extensions` (Cloudflare Worker + R2, GitHub workflow `extensions.yml`, twice a week, takes releases at least 3 days old). It repacks
   each upstream GitHub release with one change, `"update_url": "https://ext.plain-browser.app/v1/updates.xml"` in
   `manifest.json`, signs a CRX3 with one RSA key per extension and publishes `updates.xml` (gupdate format, which
   `extensions/browser/updater/safe_manifest_parser.cc` reads; that file is not in ungoogled's domain substitution

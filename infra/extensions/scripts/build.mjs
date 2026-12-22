@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copyright Plain Browser contributors. MPL-2.0.
 // Builds what ext.plain-browser.app serves: for each extension in SOURCES, the upstream release zip that pins.json
-// names (tag, version, sha256, permissions; a zip that differs in any of them is refused), repacked with our
+// names (tag, version, sha256, permissions, guarded manifest fields; a zip that differs in any of them is refused), repacked with our
 // update_url and signed as a CRX3 with that extension's key. scripts/propose.mjs moves the pins.
 //
 //   node scripts/build.mjs [--keys-dir DIR] [--out DIR] [--previous URL|FILE|none] [--only slug,...]
@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { extensionId, packCrx3, verifyCrx3 } from "./crx3.mjs";
-import { BASE_URL, compareVersions, crxFileName, permissionsOf, repack, SOURCES, updatesXml } from "./extensions.mjs";
+import { BASE_URL, compareVersions, crxFileName, guardedOf, permissionsOf, repack, SOURCES, updatesXml } from "./extensions.mjs";
 import { fetchUpstream, readPins, sha256, USER_AGENT } from "./upstream.mjs";
 
 const PINS = readPins();
@@ -98,6 +98,9 @@ async function build(slug) {
   // Follows from the sha256 unless pins.json was edited by hand: the list a reviewer saw is the list that ships.
   if (JSON.stringify(permissionsOf(manifest)) !== JSON.stringify(pin.permissions)) {
     throw new Error("the manifest's permissions differ from pins.json (run scripts/propose.mjs)");
+  }
+  if (JSON.stringify(guardedOf(manifest)) !== JSON.stringify(pin.guarded)) {
+    throw new Error("the manifest's guarded fields differ from pins.json (run scripts/propose.mjs)");
   }
   const notes = [];
   if (manifest.key) notes.push("dropped the upstream manifest key");

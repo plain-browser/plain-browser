@@ -31,11 +31,12 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-// Whether the weekly run may publish a move of a pin without a person reading it first. `old` and `pin` are pins.json
-// entries ({tag, version, sha256, permissions}). Returns {auto, reason}: reason says why a change is held.
-// Automatic: a strictly newer version whose permissions only grew by optional ones (the browser asks the user before it
-// grants an `optional:` permission). Held: a new extension, the same version with another file, an older version, or
-// any new permission that is not optional.
+// Whether the scheduled run may publish a move of a pin without a person reading it first. `old` and `pin` are pins.json
+// entries ({tag, version, sha256, permissions, guarded}). Returns {auto, reason}: reason says why a change is held.
+// Automatic: a strictly newer version with the same guarded manifest fields, whose permissions only grew by optional ones
+// (the browser asks the user before it grants an `optional:` permission). Held: a new extension, the same version with another file, an older version,
+// any new permission that is not optional, or a changed guarded field. An automatic move still waits for
+// waitingUntil().
 export function classifyChange(old, pin) {
   if (!old) return { auto: false, reason: "new extension" };
   const cmp = compareVersions(pin.version, old.version);
@@ -44,7 +45,24 @@ export function classifyChange(old, pin) {
   const before = new Set(old.permissions ?? []);
   const added = (pin.permissions ?? []).filter((p) => !before.has(p) && !p.startsWith("optional:"));
   if (added.length) return { auto: false, reason: `new permissions: ${added.join(", ")}` };
+  const changed = GUARDED_FIELDS.filter((k) => JSON.stringify(old.guarded?.[k]) !== JSON.stringify(pin.guarded?.[k]));
+  if (changed.length) return { auto: false, reason: `manifest changed: ${changed.join(", ")}` };
   return { auto: true, reason: "" };
+}
+
+// How old an upstream release must be before the scheduled run publishes it without a person: time for a hijacked
+// upstream account or a broken release to be noticed. The run is twice a week (at most 4 days apart), so a release
+// goes out 3 to 7 days after it appeared, unless a newer one restarts the wait.
+export const MIN_AGE_DAYS = 3;
+
+// When the release may go out by itself (a Date), or null when it is old enough at `now`. The age counts from the later
+// of the release's publication and the upload of the asset, since an asset can be replaced after publication. Both times
+// are set by GitHub, not by the uploader.
+export function waitingUntil(release, asset, now = new Date(), minAgeDays = MIN_AGE_DAYS) {
+  const times = [release.published_at, asset.updated_at].map((t) => Date.parse(t));
+  if (times.some(Number.isNaN)) throw new Error(`release ${release.tag_name} has no publication or upload time`);
+  const until = new Date(Math.max(...times) + minAgeDays * 24 * 3600 * 1000);
+  return until > now ? until : null;
 }
 
 export function parseManifest(data) {
@@ -84,6 +102,13 @@ export function permissionsOf(manifest) {
     for (const p of strings(cs?.matches)) out.add(`content_script:${p}`);
   }
   return [...out].sort();
+}
+
+// Manifest fields that decide who may run code in the extension or talk to it. They are no permissions, so a change to
+// them would not show in permissionsOf(); pins.json records them and any change is held for a person.
+export const GUARDED_FIELDS = ["content_security_policy", "externally_connectable"];
+export function guardedOf(manifest) {
+  return Object.fromEntries(GUARDED_FIELDS.filter((k) => manifest[k] !== undefined).map((k) => [k, manifest[k]]));
 }
 
 // "__MSG_x__" names resolve through _locales/<default_locale>/messages.json, as Chromium shows them.

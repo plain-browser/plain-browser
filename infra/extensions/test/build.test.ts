@@ -7,13 +7,17 @@ import { readZip, unsafeName, writeZip } from "../scripts/zip.mjs";
 import {
   classifyChange,
   compareVersions,
+  GUARDED_FIELDS,
+  guardedOf,
   injectUpdateUrl,
+  MIN_AGE_DAYS,
   permissionsOf,
   repack,
   SOURCES,
   UPDATE_URL,
   updatesXml,
   validVersion,
+  waitingUntil,
   xmlAttr,
 } from "../scripts/extensions.mjs";
 import { SLUGS } from "../src/index.ts";
@@ -202,11 +206,12 @@ test("permissionsOf lists API, host and content-script permissions, sorted and w
   assert.deepEqual(permissionsOf({}), []);
 });
 
-test("pins.json pins every extension the build makes: tag, version, sha256 of the zip, permissions", () => {
+test("pins.json pins every extension the build makes: tag, version, sha256 of the zip, permissions, guarded fields", () => {
   const pins = readPins();
   assert.deepEqual(Object.keys(pins), Object.keys(SOURCES));
   for (const [slug, pin] of Object.entries(pins) as [string, any][]) {
-    assert.deepEqual(Object.keys(pin), ["tag", "version", "sha256", "permissions"], slug);
+    assert.deepEqual(Object.keys(pin), ["tag", "version", "sha256", "permissions", "guarded"], slug);
+    assert.ok(Object.keys(pin.guarded).every((k) => GUARDED_FIELDS.includes(k)), slug);
     assert.ok(typeof pin.tag === "string" && pin.tag, slug);
     assert.ok(validVersion(pin.version), slug);
     assert.match(pin.sha256, /^[0-9a-f]{64}$/, slug);
@@ -226,6 +231,30 @@ test("classifyChange: only a newer version without new non-optional permissions 
   assert.equal(classifyChange(old, next({ version: "1.0.0" })).auto, false, "same version, other file");
   assert.equal(classifyChange(old, next({ version: "0.9.9" })).auto, false, "older version");
   assert.equal(classifyChange(undefined, next({})).auto, false, "new extension");
+});
+
+test("classifyChange: a changed, added or removed guarded manifest field is held", () => {
+  const csp = "script-src 'self'; object-src 'self'";
+  const old = { tag: "1", version: "1.0.0", sha256: "a", permissions: [], guarded: guardedOf({ content_security_policy: csp, name: "x" }) };
+  assert.deepEqual(old.guarded, { content_security_policy: csp });
+  const next = (guarded: object) => classifyChange(old, { ...old, tag: "2", version: "1.0.1", sha256: "b", guarded });
+  assert.equal(next({ content_security_policy: csp }).auto, true);
+  assert.match(next({ content_security_policy: "script-src 'self' 'unsafe-eval'" }).reason, /manifest changed: content_security_policy/);
+  assert.match(next({ content_security_policy: csp, externally_connectable: { matches: ["https://x.example/*"] } }).reason, /externally_connectable/);
+  assert.equal(next({}).auto, false, "removed");
+});
+
+test("waitingUntil: age counts from the later of publication and asset upload", () => {
+  const release = { tag_name: "1.78.0", published_at: "2026-12-20T23:07:55Z" };
+  const asset = { updated_at: "2026-12-20T23:04:12Z" };
+  // Published 14 hours later before there was a wait.
+  assert.equal(waitingUntil(release, asset, new Date("2026-12-21T13:31:00Z"))?.toISOString(), "2026-12-23T23:07:55.000Z");
+  assert.equal(waitingUntil(release, asset, new Date("2026-12-23T23:07:55Z")), null);
+  assert.equal(waitingUntil(release, asset, new Date("2026-12-21T13:31:00Z"), 0), null);
+  // An asset replaced later starts the wait again.
+  assert.ok(waitingUntil(release, { updated_at: "2026-12-30T00:00:00Z" }, new Date("2026-12-31T00:00:00Z")));
+  assert.throws(() => waitingUntil({ tag_name: "x" }, asset), /no publication/);
+  assert.equal(MIN_AGE_DAYS, 3);
 });
 
 test("SOURCES: adguard matches the old and the new name of its MV2 asset, not the MV3 one", () => {

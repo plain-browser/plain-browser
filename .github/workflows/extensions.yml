@@ -1,16 +1,18 @@
 name: extensions
 # The curated extensions (infra/extensions) behind ext.plain-browser.app, in two steps:
-#   propose (weekly): looks for new upstream releases (scripts/propose.mjs). A newer version whose permissions only grew
-#     by optional ones (the browser asks the user before it grants those) is committed to main by this job, which
-#     starts `build` itself. Anything else (a new non-optional permission, the same version with another file, an
-#     older version) is held: the branch extensions/update carries it and a pull request (or, when Actions may not
-#     open pull requests, an issue) asks for a person. It has no signing key and no Cloudflare token.
+#   propose (Mondays and Thursdays): looks for new upstream releases (scripts/propose.mjs). A newer version whose
+#     permissions only grew by optional ones (the browser asks the user before it grants those) is committed to main by
+#     this job, which starts `build` itself, once the release is at least 3 days old (MIN_AGE_DAYS); a younger one waits
+#     for a later run. Anything else (a new non-optional permission, a changed content security policy or
+#     externally_connectable, the same version with another file, an older version) is held: the branch
+#     extensions/update carries it and a pull request (or, when Actions may not open pull requests, an issue) asks for a
+#     person. It has no signing key and no Cloudflare token.
 #   build (a push to main that changes pins.json, or by hand, or started by propose): builds exactly what pins.json
-#     names (tag, version, sha256, permissions), signs it with the extension keys and uploads it to R2.
+#     names (tag, version, sha256, permissions, guarded manifest fields), signs it with the extension keys and uploads it to R2.
 # A pull request or issue left open by an earlier run is closed once nothing is held any more.
 on:
   schedule:
-    - cron: "41 5 * * 1" # Mondays 05:41 UTC
+    - cron: "41 5 * * 1,4" # Mondays and Thursdays 05:41 UTC: at most 4 days apart, see MIN_AGE_DAYS in extensions.mjs
   push:
     branches: [main]
     paths: ["infra/extensions/pins.json"]
@@ -21,7 +23,7 @@ on:
         type: boolean
         default: false
       propose:
-        description: "Only look for new upstream releases and open the pull request (what the weekly run does)"
+        description: "Only look for new upstream releases and open the pull request (what the scheduled run does)"
         type: boolean
         default: false
 permissions:
@@ -67,7 +69,7 @@ jobs:
           head=$(git rev-parse HEAD)
           if cmp -s "$RUNNER_TEMP/auto.json" pins.json; then echo "nothing to publish without review"; echo "base=$head" >> "$GITHUB_OUTPUT"; exit 0; fi
           # createCommitOnBranch: GitHub signs the commit (main requires signed commits). expectedHeadOid is the commit the
-          # file was edited on: if main has moved, the API refuses and the next weekly run starts again.
+          # file was edited on: if main has moved, the API refuses and the next scheduled run starts again.
           oid=$(jq -n --arg repo "$REPO" --arg head "$head" --arg path "$FILE" --arg contents "$(base64 -w0 "$RUNNER_TEMP/auto.json")" \
             '{query: "mutation($in: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $in) { commit { oid } } }",
               variables: {in: {branch: {repositoryNameWithOwner: $repo, branchName: "main"}, expectedHeadOid: $head,
@@ -112,11 +114,11 @@ jobs:
                 fileChanges: {additions: [{path: $path, contents: $contents}]}}}}' \
             | gh api graphql --input - --jq '.data.createCommitOnBranch.commit.oid'
           {
-            echo "Upstream releases found by the weekly \`extensions\` run that need a person: the moves marked **Held for review** below. Merging builds, signs and publishes exactly these files to ext.plain-browser.app; until then users keep what is published. Moves that need no review were already published by the run itself."
+            echo "Upstream releases found by the scheduled \`extensions\` run that need a person: the moves marked **Held for review** below. Merging builds, signs and publishes exactly these files to ext.plain-browser.app; until then users keep what is published. Moves that need no review were already published by the run itself."
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo
-            echo "Before merging: read the release notes and the source diff, and look at every added line under \`permissions\` in the diff of \`pins.json\`."
+            echo "Before merging: read the release notes and the source diff, and look at every changed line under \`permissions\` and \`guarded\` in the diff of \`pins.json\`."
           } > "$RUNNER_TEMP/body.md"
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --repo "$REPO" --body-file "$RUNNER_TEMP/body.md"

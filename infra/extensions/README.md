@@ -8,19 +8,24 @@ from here and not from the Chrome Web Store or the authors' servers.
 How it works:
 - `pins.json` names the one release of each extension that is built: its tag, the manifest version, the sha256 of
   the upstream zip and the permissions it asks for (API and host permissions, required and `optional:`, and
-  `content_script:` match patterns).
-- A weekly GitHub Actions run (`.github/workflows/extensions.yml`, job `propose`) runs `scripts/propose.mjs`: for each
+  `content_script:` match patterns), and its guarded manifest fields (`content_security_policy`,
+  `externally_connectable`).
+- A GitHub Actions run every Monday and Thursday (`.github/workflows/extensions.yml`, job `propose`) runs `scripts/propose.mjs`: for each
   extension in `SOURCES` (`scripts/extensions.mjs`) it takes the latest non-pre-release GitHub release, checks the
   zip as the build would, and moves the pin. A move to a strictly newer version whose permissions only grew by
   `optional:` ones (the browser asks the user before granting those) is committed to `main` by that job, which then
-  starts `build` itself: **no person is involved**. Anything else is held: a new extension, the same version with
-  another file, an older version, or a new permission that is not optional. Held moves go on the branch
+  starts `build` itself: **no person is involved**. It does so only once the release is at least 3 days old
+  (`MIN_AGE_DAYS`, counted from the later of publication and asset upload), so a hijacked or broken release has time to
+  be noticed; with two runs a week a release goes out 3 to 7 days after it appeared, later when a newer release
+  restarts the wait. For an urgent fix run `node scripts/propose.mjs --only <slug> --min-age-days 0`, look at the diff
+  of `pins.json` and commit. Anything else is held: a new extension, the same version with
+  another file, an older version, a new permission that is not optional, or a changed guarded field. Held moves go on the branch
   `extensions/update` with a pull request that links each release and source diff and calls out the reason
   (`classifyChange()` in `scripts/extensions.mjs`). That job has neither the signing keys nor the Cloudflare token;
   the keys stay with `build`. **A held move reaches users only after someone merges the pull request.** A pull request
   or issue from an earlier run is closed once nothing is held any more.
 - A push to `main` that changes `pins.json` (or a manual run) starts the job `build`: `scripts/build.mjs` downloads
-  the pinned release, refuses a zip whose sha256, manifest version or permissions differ from the pin, checks the
+  the pinned release, refuses a zip whose sha256, manifest version, permissions or guarded fields differ from the pin, checks the
   manifest (name, version in Chromium's format, `manifest_version` 2 or 3, not older than the published version),
   and repacks it with one change: `"update_url": "https://ext.plain-browser.app/v1/updates.xml"`
   in `manifest.json` (moved to the root if the zip has it one directory down; an upstream `key` is dropped, the CRX
@@ -85,7 +90,7 @@ secrets and `CLOUDFLARE_API_TOKEN` (R2 write; set the variable `CLOUDFLARE_ACCOU
 than one account). Without the token it builds and does not publish. Run it by hand from the Actions tab; tick
 "first build" while nothing is published yet, or "propose" to look for new upstream releases now.
 
-For the weekly run to open the pull request for a held move, turn on Settings → Actions → General → "Allow GitHub Actions to create
+For the scheduled run to open the pull request for a held move, turn on Settings → Actions → General → "Allow GitHub Actions to create
 and approve pull requests". With it off the run still pushes `extensions/update` and opens an issue with the link
 that opens the pull request. Moves that need no review do not depend on this setting. To move a pin by hand: `node scripts/propose.mjs [--only ublock]`, look at the diff of
 `pins.json`, commit.
