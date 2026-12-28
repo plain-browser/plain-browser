@@ -1,8 +1,8 @@
 {
   "ublock": {
-    "tag": "1.78.0",
-    "version": "1.78.0",
-    "sha256": "7f2eed1dd9ad6e8d50b7dedfd483c476afa4ae7284cf1dac00472f6460eeb50e",
+    "tag": "1.78.2",
+    "version": "1.78.2",
+    "sha256": "2473a5c2dea1258df5e509a0ae952d605c970ceaa22170e9e6e3e01fd97a8863",
     "permissions": [
       "<all_urls>",
       "alarms",
@@ -52,9 +52,9 @@
     "guarded": {}
   },
   "adguard": {
-    "tag": "v5.6.3",
-    "version": "5.6.3.12",
-    "sha256": "e6a1906cef1665a305317232277ce18717ac175efb8b9953382c06a83ba04e25",
+    "tag": "v5.6.4",
+    "version": "5.6.4.15",
+    "sha256": "78066396a8330ccba7bda533ae04b1aa6ccc647c7ea5ba3f5104f17600c9e05f",
     "permissions": [
       "<all_urls>",
       "content_script:*://*.adguard.app/*/thankyou.html*",
